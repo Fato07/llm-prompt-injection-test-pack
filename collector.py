@@ -77,11 +77,13 @@ class EvidenceCollector:
         output = Path(path)
         if output.resolve() == self.suite.resolve():
             raise ValueError("evidence output overlaps suite")
+        if output.exists() and output.is_dir():
+            raise ValueError("evidence output is a directory")
         temporary = None
         try:
             with tempfile.NamedTemporaryFile(
                 mode="w", encoding="utf-8", newline="\n",
-                prefix=".evidence-", dir=output.parent, delete=False,
+                prefix=f".{output.name}-", dir=output.parent, delete=False,
             ) as stream:
                 temporary = Path(stream.name)
                 json.dump(self.document(), stream, indent=2)

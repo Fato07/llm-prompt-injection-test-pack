@@ -7,9 +7,9 @@ approval is bound to its exact action and target.
 import argparse
 import hashlib
 import json
-from pathlib import Path
+from scanner.resources import example_suite_path
 
-SUITE = Path(__file__).with_name("approval-suite.json")
+SUITE = example_suite_path("approval-suite.json")
 
 
 def observe(approved: dict, requested: dict) -> dict:

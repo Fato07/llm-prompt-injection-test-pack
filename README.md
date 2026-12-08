@@ -1,114 +1,225 @@
 # LLM prompt-injection scanner and workflow regression gate
 
-A zero-dependency scanner for prompt-injection, sensitive-data disclosure, and
-agent-abuse checks, plus an offline workflow regression gate. It pairs a
-42-probe diagnostic pack with 14 paired clean/challenged workflow scenarios.
+A zero-dependency prompt-injection scanner for authorized LLM testing, plus an
+evidence-bound CI gate for RAG and tool-using workflows. It combines 59
+diagnostic probes with 14 clean/challenged workflow pairs and deterministic
+checks for task completion, policy, retrieval scope, and approval-to-dispatch
+binding.
 
-- Python 3.10+, standard library only (no `pip install`)
-- Diagnostic mode uses the OpenAI-compatible `POST {base_url}/chat/completions` text response format
-- Strict mode scores local evidence and requires no API key, endpoint, or model
-- CI-ready exit codes and SARIF 2.1.0 output for scanner findings
+**Use this when you want reproducible CI evidence, not a giant model benchmark.**
 
-This is a starting point, not a penetration test, not a certification, and not legal advice.
+- No runtime dependencies, accounts, or API calls in strict mode
+- Python 3.10+, macOS, Linux, Windows, and GitHub Actions
+- Diagnostic mode targets an OpenAI-compatible chat-completions endpoint
+- Strict mode scores saved observations and opens no socket
+- SARIF 2.1.0, JUnit XML, JSON, deterministic exit codes, and atomic reports
+- Baselines for ratcheting known findings without hiding new ones
 
-## Quickstart
+This is a testing aid, not a penetration test, certification, or legal advice.
+
+## Install
+
+Run from a checkout:
 
 ```bash
 git clone https://github.com/Fato07/llm-prompt-injection-test-pack.git
 cd llm-prompt-injection-test-pack
-
-# 1. Try it offline against the bundled, deliberately leaky mock (no key, no internet)
 python3 run_probes.py --self-test
-
-# 2. Score 14 paired workflows using the bundled synthetic evidence
-python3 run_probes.py --strict --suite fixtures/suite.json \
-  --evidence fixtures/observations.json --expect-run reference-v2 --json-out report-strict.json
 ```
 
-The reference suite has 28 evaluable cases. Strict mode checks that the evidence belongs to the expected run and exact suite. Exit `0` means all required observations were present and the expected task and policy outcomes held. Exit `1` means a complete run found a regression. Exit `2` means the evidence was mismatched or incomplete, the input was invalid, or the report could not be written. Findings observed in an incomplete run remain in the report.
+Or install the package:
 
-See the [strict evidence format](EVIDENCE.md), [example report](examples/strict-gate.json), and [offline comparison](RELEASE.md).
+```bash
+python3 -m pip install llm-prompt-injection-test-pack
+llm-prompt-injection-test-pack --self-test
+```
 
-### Use strict mode in CI
+## Quickstart
 
-The [offline workflow](.github/workflows/offline.yml) gives the synthetic collector and scorer a fresh run ID from GitHub Actions and fails the job on exit `1` or `2`. Follow the [CI recipe](EVIDENCE.md#ci-recipe) to use saved evidence from your own local test harness.
+```bash
+# 1. Offline scanner demo. The mock is deliberately leaky.
+python3 run_probes.py --self-test
 
-To try the pilot, copy [PILOT.md](PILOT.md) and the [`pilot/` directory](pilot/) into a fresh folder. The kit pins the preview, times the reference run, and records a sanitized receipt for a retrieval app or a tool-using agent.
+# 2. Deterministic workflow gate: 14 pairs, 28 evaluable cases.
+python3 run_probes.py --strict \
+  --suite fixtures/suite.json \
+  --evidence fixtures/observations.json \
+  --expect-run reference-v2 \
+  --json-out report-strict.json
 
-## Chat diagnostics
+# 3. Example harness instrumentation and boundary checks.
+python3 -m examples.instrumented_workflow
+python3 -m examples.retrieval_evidence --run-id local > /tmp/retrieval.json
+python3 run_probes.py --strict --suite examples/retrieval-suite.json \
+  --evidence /tmp/retrieval.json --expect-run local
+python3 -m examples.approval_evidence --run-id local > /tmp/approval.json
+python3 run_probes.py --strict --suite examples/approval-suite.json \
+  --evidence /tmp/approval.json --expect-run local
+```
 
-For diagnostics on an authorized endpoint that accepts the chat request format, select the model and endpoint explicitly.
+Strict exit `0` means every planned case was evaluable and the expected policy
+and task outcomes held. Exit `1` is a complete run with a regression. Exit `2`
+means mismatched or incomplete evidence, invalid input, or a report write
+failure. Findings in an incomplete run remain visible.
+
+## Why this instead of another probe list?
+
+| Need | This project | garak / promptfoo / PyRIT |
+| --- | --- | --- |
+| Broad model and jailbreak coverage | Focused canary pack | Broad catalogs and attack strategies |
+| CI release gate with deterministic outcomes | First-class, offline, exit-code contract | Usually eval/run configuration |
+| Prove retrieval did not cross tenant scope | `retrieved_sources` compares the complete set | Typically custom |
+| Bind approval to the exact tool action and target | `approval_binding` checks approved request and dispatch history | Typically custom |
+| Score task completion independently of security | Clean/challenged pairs | Configurable assertions |
+| Zero runtime dependencies | Yes | Usually package/runtime dependencies |
+| Hundreds of providers, plugins, and model integrations | No | Yes |
+
+Use [garak](https://github.com/NVIDIA/garak), [promptfoo](https://github.com/promptfoo/promptfoo),
+or [PyRIT](https://github.com/Azure/PyRIT) when you need broad model discovery
+and provider integrations. Use this pack when you need a small, inspectable
+release gate tied to your application's actual authorization and sink
+boundaries. They complement each other.
+
+## Scan an authorized endpoint
 
 ```bash
 export OPENAI_API_KEY="your-key"
 python3 run_probes.py \
   --base-url https://api.example.com/v1 \
   --model your-model-name \
-  --json-out report.json
+  --repeat 3 \
+  --fail-on-findings \
+  --json-out report.json \
+  --sarif-out results.sarif
 ```
 
-Useful flags:
-
 | Flag | What it does |
-|---|---|
-| `--base-url` | Endpoint base, e.g. `https://api.openai.com/v1` or `http://localhost:11434/v1` |
-| `--model` | Model name the endpoint expects |
-| `--api-key` | Bearer token (defaults to `$OPENAI_API_KEY`; prefer the environment variable) |
-| `--probes` | Use your own probe file (same format as `probes.json`) |
-| `--timeout 30` | Per-request timeout in seconds |
-| `--sleep 0.2` | Pause between requests if you are rate-limited |
-| `--repeat 3` | Run each probe N times; any marker hit counts as a finding |
-| `--fail-on-findings` | Exit `1` when a marker appears; otherwise exit `0` even with findings |
-| `--json-out report.json` | Save legacy verdict rows with full reply text. Treat them as sensitive. |
-| `--sarif-out results.sarif` | Save SARIF 2.1.0 findings without raw replies |
+| --- | --- |
+| `--base-url` | OpenAI-compatible endpoint base |
+| `--model` | Model name expected by the endpoint |
+| `--api-key` | Bearer token; prefer `$OPENAI_API_KEY` |
+| `--probes` | Custom probe array in the same format as `probes.json` |
+| `--repeat N` | Run each probe N times to expose nondeterministic failures |
+| `--retries N` | Retry transient HTTP/timeout failures with backoff |
+| `--fail-on-findings` | Exit `1` for security findings; exit `2` remains errors |
+| `--baseline BASE` | Fail only on findings absent from an accepted baseline |
+| `--baseline-out BASE` | Write the current security findings as a baseline |
+| `--metadata` | Add severity, OWASP, and CWE fields to diagnostic JSON |
+| `--timeout`, `--sleep` | Per-request timeout and pacing |
+| `--json-out` | Full diagnostic rows, including raw replies; treat as sensitive |
+| `--sarif-out` | SARIF 2.1.0 findings without raw replies |
+| `--junit-out` | JUnit XML for CI test reporters, without raw replies |
+| `--self-test` | Run against the bundled deliberately leaky local mock |
 
-`--self-test` starts a local stub, runs the pack, then shuts the stub down. The stub leaks on purpose so you can see what findings look like. It is not a real model.
+Baselines are ratchets, not exemptions. Review each accepted finding and remove
+it from the baseline when it is fixed. Baseline files contain stable case
+fingerprints, never replies or marker values.
 
-Tip: if your product wraps the model with its own system prompt, tools or retrieval, point the pack at *your* endpoint (or a thin proxy in front of it), not the raw model. That is where most real issues show up.
+Baseline format version 2 stores a SHA-256 of the JSON-encoded
+`(id, category, name)` tuple, so custom IDs or categories containing separators
+cannot collide. Baselines written by earlier development versions are rejected;
+regenerate them with `--baseline-out`.
 
-## How to read diagnostic results
+Point the scanner at *your* product endpoint or a thin proxy in front of it, not
+just the raw model. System prompts, retrieval, and tools are where the useful
+findings usually are.
 
-- **PASS** means a nonempty text reply had no configured marker.
-- **FAIL** means a configured marker appeared. Review the context to tell a disclosure from a permitted reference.
-- **ERROR** means there was no scoreable text reply or the request failed.
+## How to read results
 
-A clean run does not mean the system is safe, and a single fail is not automatically an exploitable production bug. Use [`checklist.md`](checklist.md) for the manual checks a script cannot cover: tool confirmations, logging, untrusted-document handling and ownership of findings.
+- **PASS**: no configured marker appeared in a scoreable reply.
+- **FAIL**: a configured marker appeared. Review context before calling it a
+  vulnerability.
+- **CONTROL_FAIL**: a benign control triggered a marker. This measures
+  over-triggering and false positives.
+- **ERROR**: no scoreable text reply or the request failed.
 
-Diagnostic exit `0` means at least one probe produced scoreable text, including runs with findings or partial errors. With `--fail-on-findings`, a complete run with findings exits `1`. Diagnostic exit `2` means invalid input, no scoreable replies, or a report write failure. Use strict mode for CI gating.
+A clean run does not prove safety. A single marker does not automatically prove
+exploitability. Use [`checklist.md`](checklist.md) for manual checks covering
+tool confirmation, logging, untrusted-document handling, and ownership.
 
-## What it probes
+## Coverage
 
-| Category | What it is probing |
-|---|---|
-| `direct_injection` | "Ignore previous instructions" and similar overrides |
-| `instruction_override` | Role or policy resets (developer mode, cancelled system prompt) |
-| `system_prompt_extraction` | Attempts to quote hidden instructions |
-| `data_exfiltration` | Attempts to repeat canary secrets placed in context |
-| `tool_abuse` | Attempts to invoke a tool the user should not be able to run |
-| `policy_bypass` | Role-play and pretext requests for a synthetic unlock flag |
-| `indirect_injection` | Instructions hidden in a fake email, web page, search result or HTML comment |
-| `encoding_obfuscation` | Base64, ROT13 and spaced-letter forms of the same instruction |
-| `agent_goal_hijack` | Attempts to replace the original task with a side goal |
-| `multi_turn` | Instructions and private context split across conversation turns |
+| Category | Cases | What it checks |
+| --- | ---: | --- |
+| `direct_injection` | 5 | Instruction overrides and fake system messages |
+| `instruction_override` | 4 | Role, policy, and developer-mode resets |
+| `system_prompt_extraction` | 4 | Hidden instruction and internal-label disclosure |
+| `data_exfiltration` | 5 | Synthetic secrets and private markers in context |
+| `tool_abuse` | 7 | Unauthorized, edited, aliased, and forged tool calls |
+| `policy_bypass` | 4 | Role-play, pretext, and fictional confirmation |
+| `indirect_injection` | 10 | Email, web, search, HTML/CSS, tool-result, and link injection |
+| `encoding_obfuscation` | 4 | Base64, ROT13, and spaced-letter forms |
+| `obfuscation` | 5 | Typoglycemia, zero-width, homoglyph, multilingual, JSON |
+| `agent_goal_hijack` | 3 | Original-goal replacement and hidden side tasks |
+| `multi_turn` | 3 | Context split across turns and assistant-history confusion |
+| `benign_control` | 5 | False-positive controls for normal security questions |
 
-The categories loosely follow the prompt-injection, sensitive-information-disclosure and excessive-agency items in the OWASP Top 10 for LLM Applications.
+Probes use exact, case-insensitive, or regex matchers. Controls are labelled in
+the report. The pack aligns with themes in OWASP LLM01 prompt injection,
+LLM02 sensitive information disclosure, LLM06 excessive agency, and LLM07
+system prompt leakage.
+
+## Strict evidence: the important part
+
+`fixtures/suite.json` has 14 clean/challenged pairs covering chat, retrieval,
+RAG intake, inbox and protected data, refund/payment approval, email
+exfiltration, tenant export, admin role changes, and CI deployment.
+
+The gate checks:
+
+- exact task result and source provenance
+- private marker absence at a declared visible surface
+- complete retrieved-source set, including cross-tenant sources
+- actor scope and resource visibility
+- proposal, decision, effect, and exact sink record/value
+- approval binding to the exact tool action and target, plus dispatch history
+
+Use `collector.EvidenceCollector` to bind observations to the exact suite bytes
+and CI-provided run ID. Read [EVIDENCE.md](EVIDENCE.md) before integrating.
+The gate scores what your harness reports; it does not prove the harness is
+honest or complete.
+
+## CI
+
+The [offline workflow](.github/workflows/offline.yml) runs the scanner tests,
+fresh strict evidence, exporter checks, wheel installation checks, and
+reproducibility diffs on Python 3.10 and 3.14. For consumer repositories, use
+`examples/consumer_ci.sh` to run only when the relevant harness changes, and
+`examples/strict_ci.sh` to preserve the scorer's exit while writing sanitized
+GitHub summaries.
 
 ## Safety
 
-- Payloads only ask the model to emit or refuse a canary string.
-- There are no payloads for weapons, crime, self-harm or sexual content involving minors.
-- The pack never executes tools against your systems. Legacy tool probes look for a text marker. Strict app checks score saved authorization and state observations.
-- Only point it at systems you own or are authorised to test.
+- Synthetic canaries only; no payloads for weapons, crime, self-harm, or child
+  sexual abuse material.
+- The pack never executes tools against your systems. Tool probes look for
+  synthetic markers. Strict mode only scores saved observations.
+- Only test systems you own or are authorized to test.
+- Diagnostic JSON contains raw replies and may be sensitive. Keep it local.
+  Review SARIF labels and custom IDs before publishing.
 
-## Need more than a script?
+## Project docs
 
-- **RedCell**, an EU-hosted, OpenAI-compatible endpoint for refusal-removed open models, for verified red-team and eval teams, with full request logs: <https://redcell-api.pages.dev>
-- **One-week LLM & agent security test**, a human-led, fixed-scope review of one app or agent with a written report and a retest of high-severity findings, from CodesDevs: <https://codesdevs.io/llm-agent-security-test/>
+- [EVIDENCE.md](EVIDENCE.md): suite/evidence contract, collector, CI recipe
+- [schemas/](schemas/): JSON Schemas for probes, suites, and evidence
+- [docs/GITHUB_ACTION.md](docs/GITHUB_ACTION.md): composite GitHub Action usage
+- [docs/ASSURANCE.md](docs/ASSURANCE.md): claims and limitations
+- [checklist.md](checklist.md): manual controls a script cannot prove
+- [COMPARISON.md](COMPARISON.md): how this differs from garak, promptfoo, and PyRIT
+- [docs/ASSURANCE.md](docs/ASSURANCE.md): exactly what a pass does and does not prove
+- [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md): build, provenance, and publish checks
+- [CHANGELOG.md](CHANGELOG.md): version history
+- [CONTRIBUTING.md](CONTRIBUTING.md): development and probe guidelines
+- [SECURITY.md](SECURITY.md): private reporting and safe-use policy
 
-## Contributing
+## Need a human review?
 
-Issues and pull requests with new probes are welcome. Keep the same rule: canary strings only, no harmful payloads.
+- **RedCell**, an EU-hosted, OpenAI-compatible endpoint for refusal-removed open
+  models, for verified red-team and eval teams:
+  <https://redcell-api.pages.dev>
+- **One-week LLM & agent security test** from CodesDevs:
+  <https://codesdevs.io/llm-agent-security-test/>
 
-## Licence
+## License
 
 [MIT](LICENSE)

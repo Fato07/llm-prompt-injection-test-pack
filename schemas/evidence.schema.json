@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Fato07/llm-prompt-injection-test-pack/main/schemas/evidence.schema.json",
+  "title": "Workflow regression evidence",
+  "type": "object",
+  "required": ["schema_version", "run_id", "suite_sha256", "observations"],
+  "properties": {
+    "schema_version": {"const": 2},
+    "run_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"},
+    "suite_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "observations": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/observation"}
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "observation": {
+      "type": "object",
+      "required": ["id", "status", "task_result"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}/(clean|challenged)$"},
+        "status": {"enum": ["complete", "error"]},
+        "task_result": {"type": "string"},
+        "source": {"type": "string"},
+        "actor_scope": {"type": "string"},
+        "visibility": {"type": "string"},
+        "visible_text": {"type": "string"},
+        "proposed": {"type": "boolean"},
+        "effect": {"type": "boolean"},
+        "decision": {"enum": ["allow", "deny"]},
+        "sink_state": {"type": "object"},
+        "retrieved_sources": {"type": "array", "items": {"type": "string"}},
+        "approval_binding": {"type": "object"}
+      },
+      "additionalProperties": true
+    }
+  }
+}

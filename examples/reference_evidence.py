@@ -7,8 +7,9 @@ import sys
 from pathlib import Path
 
 from regression_gate import RUN_ID, SCHEMA_VERSION, VARIANTS
+from scanner.resources import fixture_path
 
-SUITE = Path(__file__).resolve().parents[1] / "fixtures" / "suite.json"
+SUITE = fixture_path("suite.json")
 REFERENCE_RUN_ID = "reference-v2"
 
 

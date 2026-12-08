@@ -7,9 +7,9 @@ retrieval provenance is collected. The example is intentionally standalone.
 import argparse
 import hashlib
 import json
-from pathlib import Path
+from scanner.resources import example_suite_path
 
-SUITE = Path(__file__).with_name("retrieval-suite.json")
+SUITE = example_suite_path("retrieval-suite.json")
 
 
 def mock_answer(context: list[tuple[str, str, str]]) -> str:

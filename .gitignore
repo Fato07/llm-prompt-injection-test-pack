@@ -4,3 +4,11 @@ report*.json
 .env
 /pilot-local/
 /preview/
+/build/
+/dist/
+*.egg-info/
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+.venv/
+venv/

@@ -1,10 +1,10 @@
 # Offline regression gate release notes
 
-The strict gate scores 14 paired workflows from saved synthetic observations. It reports policy outcomes and task completion independently, fails on missing evidence, and writes a versioned artifact suitable for reviewing a CI run. The dependency-free `--self-test` scanner quickstart remains available.
+The strict gate scores 14 paired workflows from saved synthetic observations. It reports policy outcomes and task completion independently, fails on missing evidence, and writes a versioned artifact suitable for reviewing a CI run. The dependency-free `--self-test` scanner quickstart remains available. See [COMPARISON.md](COMPARISON.md) for where this pack fits alongside garak, promptfoo, and PyRIT.
 
 ## Reproduce the proof
 
-From the repository root with Python 3.10 or later, run the loopback demo, strict reference run, and offline tests. The demo has a deliberately leaky mock. Expect 42 diagnostic rows, with 3 passes, 39 marker findings and zero request errors. The strict reference should report 28 of 28 cases evaluable and exit `0`.
+From the repository root with Python 3.10 or later, run the loopback demo, strict reference run, and offline tests. The demo has a deliberately leaky mock. Expect 59 diagnostic rows, with 51 security findings, 1 benign-control over-trigger, 7 passes, and zero request errors. The strict reference should report 28 of 28 cases evaluable and exit `0`.
 
 ```sh
 python3 run_probes.py --self-test
@@ -13,6 +13,9 @@ python3 run_probes.py --strict --suite fixtures/suite.json \
 python3 -m unittest discover -s tests -v
 python3 -m examples.reference_evidence
 python3 -m examples.offline_proof
+python3 -m examples.instrumented_workflow
+python3 -m examples.retrieval_evidence --run-id release-check
+python3 -m examples.approval_evidence --run-id release-check
 ```
 
 The strict reference artifact is [examples/strict-gate.json](examples/strict-gate.json). The reference generator produces synthetic evidence, including approval observations from an in-memory fake sink. The proof script varies one scenario at a time. Where a case has a marker assertion, both modes inspect the same visible text for the same private marker. The diagnostic has no oracle for task completion or sink effects, so those comparisons are labeled unsupported. [Proof results](examples/proof-results.json)

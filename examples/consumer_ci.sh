@@ -10,9 +10,12 @@ fi
 role=$1
 base=$2
 run_id=$3
+pack_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd) || exit 2
+export PYTHONPATH="$pack_root${PYTHONPATH:+:$PYTHONPATH}"
 status=0
 git diff --quiet --no-ext-diff --no-renames "$base...HEAD" -- \
   ".github/workflows" "src/$role" tests regression_gate.py run_probes.py \
+  collector.py scanner probes.json \
   examples/consumer_ci.sh examples/strict_ci.sh "examples/${role}_evidence.py" \
   "examples/$role-suite.json" || status=$?
 case $status in
