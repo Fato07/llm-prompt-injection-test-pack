@@ -33,18 +33,19 @@ jobs:
       - name: Verify wheel contents and console script
         run: |
           python -m pip install --disable-pip-version-check dist/*.whl
+          cd "$RUNNER_TEMP"
           llm-prompt-injection-test-pack --self-test > "$RUNNER_TEMP/self-test.log"
           grep -q "Self-test mock listening" "$RUNNER_TEMP/self-test.log"
           python - <<'PY'
-          from pathlib import Path
           import scanner.probes
+          import scanner.resources
           path = scanner.probes.DEFAULT_PROBES
           assert path.is_file(), path
           assert path.read_text(encoding="utf-8").startswith("["), path
+          for name in ("suite.schema.json", "evidence.schema.json", "probe.schema.json"):
+              schema = scanner.resources.schema_path(name)
+              assert schema.is_file(), schema
           print(f"Bundled probes: {path}")
-          schemas = Path(scanner.probes.__file__).resolve().parents[2] / "share" / "llm-prompt-injection-test-pack" / "schemas"
-          assert (schemas / "suite.schema.json").is_file(), schemas
-          print(f"Bundled schemas: {schemas}")
           PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

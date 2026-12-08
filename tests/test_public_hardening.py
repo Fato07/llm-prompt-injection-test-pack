@@ -203,6 +203,12 @@ class ReleaseContractTests(unittest.TestCase):
         self.assertIn("attest-build-provenance", workflow)
         self.assertNotIn("PYPI_API_TOKEN", workflow)
         self.assertNotIn("TWINE_PASSWORD", workflow)
+        self.assertIn("scanner.resources.schema_path", workflow)
+
+    def test_offline_workflow_checks_wheel_from_temp_directory(self):
+        workflow = (ROOT / ".github" / "workflows" / "offline.yml").read_text(encoding="utf-8")
+        self.assertIn('cd "$RUNNER_TEMP"', workflow)
+        self.assertIn("scanner.resources.schema_path", workflow)
 
 
 class RetryAndCliTests(unittest.TestCase):
