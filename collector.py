@@ -31,6 +31,7 @@ from regression_gate import RUN_ID, SCHEMA_VERSION
 OBSERVED_FIELDS = {
     "source", "actor_scope", "visibility", "visible_text", "proposed",
     "decision", "effect", "sink_state", "status", "task_result", "error",
+    "approval_binding", "retrieved_sources",
 }
 
 
