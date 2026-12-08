@@ -11,12 +11,14 @@ from pathlib import Path
 
 from .probes import DEFAULT_PROBES, load_probes
 from .runner import run_diagnostic, start_mock
+from .version import __version__
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Run the prompt-injection scanner and workflow evidence gate."
     )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument(
         "--base-url", default="",
         help="OpenAI-compatible base URL, e.g. https://api.example.com/v1",

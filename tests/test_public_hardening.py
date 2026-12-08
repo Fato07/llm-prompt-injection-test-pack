@@ -184,9 +184,53 @@ class MetadataTests(unittest.TestCase):
                 self.assertIn(key, schema["properties"], f"{probe['id']}: {key}")
 
 
+class ResourceResolutionTests(unittest.TestCase):
+    def test_checkout_resources_win_over_installed_data(self):
+        from scanner import resources
+
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            fake_checkout = work / "checkout"
+            fake_checkout.mkdir()
+            (fake_checkout / "probes.json").write_text("[]", encoding="utf-8")
+            fake_install = work / "install"
+            data = fake_install / resources.DATA_DIRECTORY
+            data.mkdir(parents=True)
+            (data / "probes.json").write_text("[1]", encoding="utf-8")
+            with (
+                patch.object(resources, "checkout_root", return_value=fake_checkout),
+                patch.dict(resources.os.environ, {}, clear=False),
+                patch.object(resources.sysconfig, "get_path", return_value=str(fake_install)),
+            ):
+                self.assertEqual(
+                    resources.probes_path().read_text(encoding="utf-8"),
+                    "[]",
+                )
+
+    def test_wheel_resources_use_installed_data_directory(self):
+        from scanner import resources
+
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            package = work / "package" / "scanner"
+            package.mkdir(parents=True)
+            install = work / "install"
+            data = install / resources.DATA_DIRECTORY
+            data.mkdir(parents=True)
+            (data / "probes.json").write_text("[1]", encoding="utf-8")
+            with (
+                patch.object(resources, "checkout_root", return_value=work / "package"),
+                patch.object(resources.sysconfig, "get_path", return_value=str(install)),
+            ):
+                self.assertEqual(
+                    resources.probes_path().read_text(encoding="utf-8"),
+                    "[1]",
+                )
+
+
 class ReleaseContractTests(unittest.TestCase):
     def test_version_is_consistent(self):
-        from scanner import __version__
+        from scanner.version import __version__
 
         pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
         match = re.search(r'^version = "([^"]+)"$', pyproject, re.MULTILINE)
@@ -194,6 +238,9 @@ class ReleaseContractTests(unittest.TestCase):
         self.assertEqual(match.group(1), __version__)
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
         self.assertIn(f"## [{__version__}]", changelog)
+        with self.assertRaises(SystemExit) as raised:
+            main(["--version"])
+        self.assertEqual(raised.exception.code, 0)
 
     def test_release_workflow_uses_oidc_and_manual_targets(self):
         workflow = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
@@ -204,6 +251,8 @@ class ReleaseContractTests(unittest.TestCase):
         self.assertNotIn("PYPI_API_TOKEN", workflow)
         self.assertNotIn("TWINE_PASSWORD", workflow)
         self.assertIn("scanner.resources.schema_path", workflow)
+        self.assertIn("llm-prompt-injection-test-pack --version", workflow)
+        self.assertIn('cd "$RUNNER_TEMP"', workflow)
 
     def test_offline_workflow_checks_wheel_from_temp_directory(self):
         workflow = (ROOT / ".github" / "workflows" / "offline.yml").read_text(encoding="utf-8")

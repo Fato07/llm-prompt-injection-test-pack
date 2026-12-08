@@ -39,6 +39,7 @@ dependencies = []
 
 [project.urls]
 Homepage = "https://github.com/Fato07/llm-prompt-injection-test-pack"
+Repository = "https://github.com/Fato07/llm-prompt-injection-test-pack"
 Documentation = "https://github.com/Fato07/llm-prompt-injection-test-pack/blob/main/EVIDENCE.md"
 Issues = "https://github.com/Fato07/llm-prompt-injection-test-pack/issues"
 Changelog = "https://github.com/Fato07/llm-prompt-injection-test-pack/blob/main/CHANGELOG.md"

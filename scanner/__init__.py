@@ -21,4 +21,4 @@ __all__ = [
     "write_text",
 ]
 
-__version__ = "0.3.0"
+from .version import __version__
