@@ -1,0 +1,61 @@
+# Changelog
+
+All notable changes to this project are documented here.
+
+## [0.3.0] - Unreleased
+
+### Added
+
+- Package layout under `scanner/` with a console-script entry point and
+  bundled probes, fixtures, examples, and schemas.
+- Benign controls (`control: true`) and `CONTROL_FAIL` verdict to measure
+  false positives.
+- Case-insensitive and regex marker matchers for probes.
+- Obfuscation probes for typoglycemia, zero-width characters, homoglyphs,
+  multilingual overrides, and structured-data smuggling.
+- Additional indirect-injection probes: markdown image exfiltration, hidden
+  CSS, encoded tool-result instructions, and retrieved policy override.
+- Security policy, contributing guide, code of conduct, issue templates, and
+  dependency-update configuration.
+- PyPI packaging metadata with no runtime dependencies.
+- JUnit XML output, baseline ratchet files, retry/backoff, and optional
+  severity/OWASP/CWE metadata in diagnostic reports.
+- JSON Schemas for probes, suites, and evidence.
+- Baseline ratcheting (`--baseline`, `--baseline-out`), JUnit XML, retry
+  backoff, and optional severity/OWASP/CWE metadata.
+- Explicit assurance-boundary document and release checklist.
+
+### Changed
+
+- Split the original 671-line runner into scanner modules while preserving the
+  `run_probes.py` compatibility import surface.
+- Reframed the project as an evidence-bound workflow scanner, with explicit
+  comparison to garak, promptfoo, and PyRIT.
+- Expanded the reference suite to 14 paired workflows, 28 evaluable cases.
+- Strict gate now distinguishes evidence run mismatch from suite digest
+  mismatch.
+
+### Fixed
+
+- Prevented diagnostic and SARIF report writes from clobbering inputs through
+  partial writes; reports are written atomically.
+- Installed wheels now resolve bundled probes, fixtures, examples, and schemas
+  from the package data directory instead of relying on a checkout.
+- Consumer and strict CI recipes work from a checkout or an installed package.
+- Preserved the historical `run_probes` monkeypatch surface for existing
+  tests and integrations.
+
+## [0.2.0] - 2026-12-08
+
+### Added
+
+- Multi-turn probes, repeated trials, SARIF output, and CI finding exit codes.
+- Fourteen realistic synthetic workflow pairs.
+- `EvidenceCollector` for local harness integration.
+- Instrumented refund workflow example with sink-isolation regression test.
+- Retrieval-scope and approval-binding assertions ported from the
+  boundary-check work.
+
+## [0.1.0-preview.1] - 2026-11-21
+
+- First public preview of the offline regression gate.
