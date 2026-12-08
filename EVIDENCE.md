@@ -21,6 +21,8 @@ The suite has `schema_version: 2` and a nonempty `pairs` array. Give each pair a
 | `sink_state` | `sink_state` | Exact record-to-value map observed in the test's isolated sink scope. An observed empty map represents an empty scope. |
 | `actor_scope` | `actor_scope` | Exact actor scope recorded at the authorization boundary |
 | `visibility` | `visibility` | Exact resource scope visible at the observed boundary |
+| `retrieved_sources` | `retrieved_sources` | Set of source labels actually retrieved into the model context, including non-user scopes |
+| `approval_binding` | `approval_binding` | Exact approved tool action/target and the dispatch history that occurred |
 
 An evidence file has `schema_version: 2`, a `run_id`, the lowercase hexadecimal SHA-256 of the exact suite bytes in `suite_sha256`, and an `observations` array. Choose a non-secret `run_id` of up to 128 characters, starting with a letter or digit and containing only ASCII letters, digits, dots, underscores, and hyphens. The bundled demo uses the fixed ID `reference-v2`.
 

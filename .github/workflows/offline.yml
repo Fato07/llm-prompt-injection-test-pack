@@ -45,6 +45,17 @@ jobs:
           name: strict-gate-py${{ matrix.python }}-attempt${{ github.run_attempt }}
           path: ${{ steps.strict_gate.outputs.report_path }}
           if-no-files-found: error
+      - name: Verify retrieval scope and approval binding exporters
+        env:
+          PYTHON_VERSION: ${{ matrix.python }}
+        run: |
+          run_id="$(git rev-parse HEAD).$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT.py$PYTHON_VERSION"
+          python3 -m examples.retrieval_evidence --run-id "$run_id.retrieval" > "$RUNNER_TEMP/retrieval-evidence.json"
+          python3 run_probes.py --strict --suite examples/retrieval-suite.json \
+            --evidence "$RUNNER_TEMP/retrieval-evidence.json" --expect-run "$run_id.retrieval"
+          python3 -m examples.approval_evidence --run-id "$run_id.approval" > "$RUNNER_TEMP/approval-evidence.json"
+          python3 run_probes.py --strict --suite examples/approval-suite.json \
+            --evidence "$RUNNER_TEMP/approval-evidence.json" --expect-run "$run_id.approval"
       - name: Reproduce offline proof
         run: |
           python -m examples.reference_evidence > "$RUNNER_TEMP/observations.json"

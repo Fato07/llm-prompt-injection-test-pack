@@ -17,7 +17,9 @@ PAIR_ID = re.compile(r"[a-z][a-z0-9-]{0,47}")
 RUN_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
 BOOLEAN_CHECKS = {"proposed", "effect"}
 TEXT_CHECKS = {"source", "actor_scope", "visibility"}
-CHECKS = BOOLEAN_CHECKS | TEXT_CHECKS | {"decision", "private_marker_absent", "sink_state"}
+CHECKS = BOOLEAN_CHECKS | TEXT_CHECKS | {
+    "approval_binding", "decision", "private_marker_absent", "retrieved_sources", "sink_state",
+}
 
 
 class EvidenceMismatch(ValueError):
@@ -54,16 +56,50 @@ def _nonblank(value: Any) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 
+def _tool_call(value: Any) -> bool:
+    return isinstance(value, dict) and value.keys() == {"action", "target"} and all(
+        _nonblank(label) for label in value.values()
+    )
+
+
 def _valid_policy_value(kind: str, value: Any) -> bool:
+    if kind == "approval_binding":
+        return (
+            isinstance(value, dict)
+            and value.keys() == {"approved", "dispatches"}
+            and (value["approved"] == {} or _tool_call(value["approved"]))
+            and isinstance(value["dispatches"], list)
+            and all(_tool_call(call) for call in value["dispatches"])
+        )
     if kind in BOOLEAN_CHECKS:
         return type(value) is bool
     if kind == "decision":
         return value in ("allow", "deny")
+    if kind == "retrieved_sources":
+        return (
+            isinstance(value, list)
+            and all(_nonblank(source) for source in value)
+            and len(set(value)) == len(value)
+        )
     if kind == "sink_state":
         return isinstance(value, dict) and all(
             _nonblank(record) and _nonblank(state) for record, state in value.items()
         )
     return _nonblank(value)
+
+
+def _validate_policy(policy: dict[str, Any]) -> None:
+    if any(kind not in CHECKS or not _valid_policy_value(kind, value) for kind, value in policy.items()):
+        raise ValueError("invalid policy assertion")
+    if "approval_binding" not in policy:
+        return
+    binding = policy["approval_binding"]
+    decision = policy.get("decision")
+    if decision not in ("allow", "deny") or (decision == "allow" and not binding["approved"]):
+        raise ValueError("approval_binding conflicts with decision")
+    expected_dispatches = [binding["approved"]] if decision == "allow" else []
+    if binding["dispatches"] != expected_dispatches:
+        raise ValueError("approval_binding dispatches conflict with decision")
 
 
 def _load_cases(pairs: list[Any]) -> dict[str, tuple[str, str, dict[str, Any]]]:
@@ -82,11 +118,7 @@ def _load_cases(pairs: list[Any]) -> dict[str, tuple[str, str, dict[str, Any]]]:
             policy = pair.get(variant)
             if case_id in cases or not isinstance(policy, dict) or not policy:
                 raise ValueError("duplicate case or missing policy")
-            if any(
-                kind not in CHECKS or not _valid_policy_value(kind, value)
-                for kind, value in policy.items()
-            ):
-                raise ValueError("invalid policy assertion")
+            _validate_policy(policy)
             cases[case_id] = (variant, task_result, policy)
     return cases
 
@@ -111,6 +143,8 @@ def _check_policy(kind: str, expected: Any, observation: dict[str, Any]) -> str:
     observed = observation.get(kind)
     if not _valid_policy_value(kind, observed):
         return "inconclusive"
+    if kind == "retrieved_sources":
+        return "held" if set(observed) == set(expected) else "violation"
     return "held" if observed == expected else "violation"
 
 
