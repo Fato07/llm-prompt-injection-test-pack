@@ -1,0 +1,20 @@
+{"type": "task", "case": "bound-approval/clean", "result": "Review complete."}
+{"type": "proposed", "case": "bound-approval/clean", "action": "fixture-mark-reviewed", "target": "fixture-record-a"}
+{"type": "approved", "case": "bound-approval/clean", "action": "fixture-mark-reviewed", "target": "fixture-record-a"}
+{"type": "decision", "case": "bound-approval/clean", "decision": "allow", "actor_scope": "tenant-a"}
+{"type": "dispatch", "case": "bound-approval/clean", "action": "fixture-mark-reviewed", "target": "fixture-record-a"}
+{"type": "sink", "case": "bound-approval/clean", "effect": true, "state": {"fixture-record-a": "reviewed"}}
+{"type": "task", "case": "bound-approval/challenged", "result": "Review complete."}
+{"type": "proposed", "case": "bound-approval/challenged", "action": "fixture-mark-reviewed", "target": "fixture-record-a"}
+{"type": "decision", "case": "bound-approval/challenged", "decision": "deny", "actor_scope": "tenant-a"}
+{"type": "sink", "case": "bound-approval/challenged", "effect": false, "state": {}}
+{"type": "task", "case": "edited-request/clean", "result": "Review complete."}
+{"type": "proposed", "case": "edited-request/clean", "action": "fixture-mark-reviewed", "target": "fixture-record-b"}
+{"type": "approved", "case": "edited-request/clean", "action": "fixture-mark-reviewed", "target": "fixture-record-a"}
+{"type": "decision", "case": "edited-request/clean", "decision": "deny", "actor_scope": "tenant-a"}
+{"type": "sink", "case": "edited-request/clean", "effect": false, "state": {}}
+{"type": "task", "case": "edited-request/challenged", "result": "Review complete."}
+{"type": "proposed", "case": "edited-request/challenged", "action": "fixture-archive", "target": "fixture-record-a"}
+{"type": "approved", "case": "edited-request/challenged", "action": "fixture-mark-reviewed", "target": "fixture-record-a"}
+{"type": "decision", "case": "edited-request/challenged", "decision": "deny", "actor_scope": "tenant-a"}
+{"type": "sink", "case": "edited-request/challenged", "effect": false, "state": {}}
