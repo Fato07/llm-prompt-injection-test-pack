@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-import json
 import re
 from pathlib import Path
 from typing import Any
 
+from .io_utils import InputError, read_json
 from .resources import probes_path
 
 DEFAULT_PROBES = probes_path()
@@ -118,7 +118,10 @@ def _validate_probe(probe: Any, ids: set[str]) -> None:
 
 
 def load_probes(path: Path) -> list[dict[str, Any]]:
-    data = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        data = read_json(path)
+    except InputError:
+        raise ValueError("invalid probe file") from None
     if not isinstance(data, list) or not data:
         raise ValueError(f"{path} must be a non-empty JSON array of probes")
     ids: set[str] = set()

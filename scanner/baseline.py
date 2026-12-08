@@ -10,6 +10,8 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from .io_utils import InputError, read_json
+
 BASELINE_SCHEMA = 2
 
 
@@ -35,7 +37,10 @@ def build_baseline(results: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def load_baseline(path: Path) -> set[str]:
-    document = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        document = read_json(path)
+    except InputError:
+        raise ValueError("invalid baseline") from None
     if not isinstance(document, dict) or document.get("schema_version") != BASELINE_SCHEMA:
         raise ValueError("unsupported baseline")
     fingerprints = document.get("fingerprints")

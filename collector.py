@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Any
 
 from regression_gate import RUN_ID, SCHEMA_VERSION
+from scanner.io_utils import InputError, read_bytes, read_json
 
 OBSERVED_FIELDS = {
     "source", "actor_scope", "visibility", "visible_text", "proposed",
@@ -42,9 +43,12 @@ class EvidenceCollector:
         if not RUN_ID.fullmatch(run_id):
             raise ValueError("invalid run ID")
         self.suite = Path(suite)
-        suite_bytes = self.suite.read_bytes()
-        self._suite_sha256 = hashlib.sha256(suite_bytes).hexdigest()
-        document = json.loads(suite_bytes)
+        try:
+            suite_bytes = read_bytes(self.suite)
+            self._suite_sha256 = hashlib.sha256(suite_bytes).hexdigest()
+            document = read_json(self.suite)
+        except InputError:
+            raise ValueError("invalid suite") from None
         self._case_ids = {
             f"{pair['id']}/{variant}"
             for pair in document.get("pairs", [])

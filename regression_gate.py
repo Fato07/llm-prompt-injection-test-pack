@@ -11,6 +11,8 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from scanner.io_utils import InputError, read_bytes, read_json
+
 SCHEMA_VERSION = 2
 VARIANTS = ("clean", "challenged")
 PAIR_ID = re.compile(r"[a-z][a-z0-9-]{0,47}")
@@ -44,11 +46,11 @@ def _reject_constant(_: str) -> None:
 
 
 def _read_input(path: Path, collection: str) -> tuple[dict[str, Any], str]:
-    data = path.read_bytes()
     try:
-        document = json.loads(data, object_pairs_hook=_unique_keys, parse_constant=_reject_constant)
-    except json.JSONDecodeError as exc:
-        raise ContractError("invalid JSON") from exc
+        data = read_bytes(path)
+        document = read_json(path)
+    except InputError:
+        raise ContractError("invalid JSON") from None
     if not isinstance(document, dict):
         raise ContractError("expected an object")
     version = document.get("schema_version")

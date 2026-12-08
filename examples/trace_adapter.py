@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from collector import EvidenceCollector
+from scanner.io_utils import InputError, read_text
 
 EVENT_TYPES = {
     "task", "proposed", "approved", "dispatch", "decision",
@@ -133,7 +134,11 @@ def _text(event: dict[str, Any], key: str, *, required: bool = True) -> str:
 
 def load_trace(path: Path) -> dict[str, dict[str, Any]]:
     store = EventStore()
-    for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    try:
+        lines = read_text(path).splitlines()
+    except InputError:
+        raise TraceError("trace is not readable") from None
+    for line_number, line in enumerate(lines, 1):
         if not line.strip():
             continue
         try:
