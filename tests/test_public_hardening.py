@@ -210,6 +210,16 @@ class ReleaseContractTests(unittest.TestCase):
         self.assertIn('cd "$RUNNER_TEMP"', workflow)
         self.assertIn("scanner.resources.schema_path", workflow)
 
+    def test_composite_action_exposes_safe_modes(self):
+        action = (ROOT / "action.yml").read_text(encoding="utf-8")
+        self.assertIn("using: composite", action)
+        self.assertIn("mode", action)
+        self.assertIn("self-test", action)
+        self.assertIn("strict", action)
+        self.assertIn("scan", action)
+        self.assertNotIn("secrets.", action)
+        self.assertIn("OPENAI_API_KEY", (ROOT / "docs" / "GITHUB_ACTION.md").read_text(encoding="utf-8"))
+
 
 class RetryAndCliTests(unittest.TestCase):
     def test_transient_errors_are_retried(self):

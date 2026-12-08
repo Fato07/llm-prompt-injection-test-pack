@@ -197,6 +197,7 @@ GitHub summaries.
 
 - [EVIDENCE.md](EVIDENCE.md): suite/evidence contract, collector, CI recipe
 - [schemas/](schemas/): JSON Schemas for probes, suites, and evidence
+- [docs/GITHUB_ACTION.md](docs/GITHUB_ACTION.md): composite GitHub Action usage
 - [docs/ASSURANCE.md](docs/ASSURANCE.md): claims and limitations
 - [checklist.md](checklist.md): manual controls a script cannot prove
 - [COMPARISON.md](COMPARISON.md): how this differs from garak, promptfoo, and PyRIT

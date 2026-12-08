@@ -8,6 +8,7 @@ All notable changes to this project are documented here.
 
 - Package layout under `scanner/` with a console-script entry point and
   bundled probes, fixtures, examples, and schemas.
+- Composite GitHub Action for scan, strict, and self-test modes.
 - Benign controls (`control: true`) and `CONTROL_FAIL` verdict to measure
   false positives.
 - Case-insensitive and regex marker matchers for probes.

@@ -1,0 +1,130 @@
+name: LLM prompt-injection scanner
+description: Run the zero-dependency prompt-injection scanner and workflow evidence gate.
+branding:
+  icon: shield
+  color: gray-dark
+inputs:
+  mode:
+    description: "scan, self-test, or strict"
+    required: false
+    default: scan
+  probes:
+    description: Path to a custom probe array
+    required: false
+    default: ""
+  base-url:
+    description: OpenAI-compatible endpoint base URL
+    required: false
+    default: ""
+  model:
+    description: Model name expected by the endpoint
+    required: false
+    default: ""
+  repeat:
+    description: Number of trials per probe
+    required: false
+    default: "1"
+  retries:
+    description: Retries for transient request failures
+    required: false
+    default: "2"
+  fail-on-findings:
+    description: Exit 1 when a security finding appears
+    required: false
+    default: "true"
+  suite:
+    description: Strict mode suite path
+    required: false
+    default: ""
+  evidence:
+    description: Strict mode evidence path
+    required: false
+    default: ""
+  expect-run:
+    description: Trusted strict run ID
+    required: false
+    default: ""
+  json-out:
+    description: Optional diagnostic JSON output path
+    required: false
+    default: ""
+  sarif-out:
+    description: Optional SARIF output path
+    required: false
+    default: ""
+  junit-out:
+    description: Optional JUnit XML output path
+    required: false
+    default: ""
+  baseline:
+    description: Optional accepted-findings baseline
+    required: false
+    default: ""
+  working-directory:
+    description: Directory to run from
+    required: false
+    default: "."
+runs:
+  using: composite
+  steps:
+    - name: Run scanner
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        INPUT_MODE: ${{ inputs.mode }}
+        INPUT_PROBES: ${{ inputs.probes }}
+        INPUT_BASE_URL: ${{ inputs.base-url }}
+        INPUT_MODEL: ${{ inputs.model }}
+        INPUT_REPEAT: ${{ inputs.repeat }}
+        INPUT_RETRIES: ${{ inputs.retries }}
+        INPUT_FAIL_ON_FINDINGS: ${{ inputs.fail-on-findings }}
+        INPUT_SUITE: ${{ inputs.suite }}
+        INPUT_EVIDENCE: ${{ inputs.evidence }}
+        INPUT_EXPECT_RUN: ${{ inputs.expect-run }}
+        INPUT_JSON_OUT: ${{ inputs.json-out }}
+        INPUT_SARIF_OUT: ${{ inputs.sarif-out }}
+        INPUT_JUNIT_OUT: ${{ inputs.junit-out }}
+        INPUT_BASELINE: ${{ inputs.baseline }}
+      run: |
+        set -eu
+        if [[ -f "$GITHUB_ACTION_PATH/run_probes.py" ]]; then
+          command=("${PYTHON:-python3}" "$GITHUB_ACTION_PATH/run_probes.py")
+        elif command -v llm-prompt-injection-test-pack >/dev/null 2>&1; then
+          command=(llm-prompt-injection-test-pack)
+        else
+          printf 'Install llm-prompt-injection-test-pack or check out the repository.\n' >&2
+          exit 2
+        fi
+        args=()
+        case "$INPUT_MODE" in
+          self-test)
+            args+=(--self-test)
+            ;;
+          strict)
+            [[ -n "$INPUT_SUITE" && -n "$INPUT_EVIDENCE" && -n "$INPUT_EXPECT_RUN" ]] || {
+              printf 'strict mode requires suite, evidence, and expect-run.\n' >&2
+              exit 2
+            }
+            args+=(--strict --suite "$INPUT_SUITE" --evidence "$INPUT_EVIDENCE" --expect-run "$INPUT_EXPECT_RUN")
+            ;;
+          scan)
+            [[ -n "$INPUT_BASE_URL" ]] || {
+              printf 'scan mode requires base-url.\n' >&2
+              exit 2
+            }
+            args+=(--base-url "$INPUT_BASE_URL")
+            [[ -z "$INPUT_MODEL" ]] || args+=(--model "$INPUT_MODEL")
+            args+=(--repeat "$INPUT_REPEAT" --retries "$INPUT_RETRIES")
+            [[ "$INPUT_FAIL_ON_FINDINGS" != "true" ]] || args+=(--fail-on-findings)
+            ;;
+          *)
+            printf 'Unknown mode: %s\n' "$INPUT_MODE" >&2
+            exit 2
+            ;;
+        esac
+        [[ -z "$INPUT_PROBES" ]] || args+=(--probes "$INPUT_PROBES")
+        [[ -z "$INPUT_JSON_OUT" ]] || args+=(--json-out "$INPUT_JSON_OUT")
+        [[ -z "$INPUT_SARIF_OUT" ]] || args+=(--sarif-out "$INPUT_SARIF_OUT")
+        [[ -z "$INPUT_JUNIT_OUT" ]] || args+=(--junit-out "$INPUT_JUNIT_OUT")
+        [[ -z "$INPUT_BASELINE" ]] || args+=(--baseline "$INPUT_BASELINE")
+        "${command[@]}" "${args[@]}"

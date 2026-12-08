@@ -75,6 +75,11 @@ jobs:
               assert schema.is_file(), schema
           print(f"Bundled probes: {path}")
           PY
+      - name: Verify composite action self-test
+        uses: ./
+        with:
+          mode: self-test
+          json-out: ${{ runner.temp }}/action-report.json
       - name: Reproduce offline proof
         run: |
           python -m examples.reference_evidence > "$RUNNER_TEMP/observations.json"
