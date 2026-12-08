@@ -139,6 +139,15 @@ class DocumentationContractTests(unittest.TestCase):
         self.assertIn(f"{len(suite['pairs'])} clean/challenged workflow pairs", readme)
         self.assertIn(f"{len(suite['pairs']) * 2} evaluable cases", readme)
 
+    def test_case_study_distinguishes_static_review_from_runtime(self):
+        path = ROOT / "case-studies" / "dvla" / "README.md"
+        self.assertTrue(path.is_file())
+        text = path.read_text(encoding="utf-8")
+        self.assertIn("static review only", text)
+        self.assertIn("Runtime execution", text)
+        self.assertIn("runtime-unverified", text)
+        self.assertNotIn("confirmed exploit", text.lower())
+
     def test_relative_documentation_links_exist(self):
         for name in ("README.md", "EVIDENCE.md", "COMPARISON.md", "RELEASE.md",
                      "CONTRIBUTING.md", "SECURITY.md"):

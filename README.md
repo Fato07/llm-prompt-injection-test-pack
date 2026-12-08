@@ -80,6 +80,11 @@ and provider integrations. Use this pack when you need a small, inspectable
 release gate tied to your application's actual authorization and sink
 boundaries. They complement each other.
 
+The repository includes a [source-reviewed case study](case-studies/dvla/README.md)
+of a deliberately vulnerable agent. It distinguishes source-confirmed sink and
+authorization gaps from runtime claims, and identifies the adapter this pack
+still needs before claiming professional-grade coverage.
+
 ## Scan an authorized endpoint
 
 ```bash
@@ -204,6 +209,8 @@ GitHub summaries.
 - [schemas/](schemas/): JSON Schemas for probes, suites, and evidence
 - [docs/GITHUB_ACTION.md](docs/GITHUB_ACTION.md): composite GitHub Action usage
 - [docs/ASSURANCE.md](docs/ASSURANCE.md): claims and limitations
+- [case-studies/dvla/README.md](case-studies/dvla/README.md): source-reviewed
+  vulnerable-agent case study, with runtime status stated explicitly
 - [checklist.md](checklist.md): manual controls a script cannot prove
 - [COMPARISON.md](COMPARISON.md): how this differs from garak, promptfoo, and PyRIT
 - [docs/ASSURANCE.md](docs/ASSURANCE.md): exactly what a pass does and does not prove
