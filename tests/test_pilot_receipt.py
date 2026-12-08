@@ -69,6 +69,6 @@ class PilotReceiptTests(unittest.TestCase):
             receipt = json.loads(receipt_text)
             reference = receipt["reference"]
             counts = reference["report"]["summary"]
-            self.assertEqual((reference["process_exit"], counts["evaluable"], counts["planned"]), (2, 11, 12))
+            self.assertEqual((reference["process_exit"], counts["evaluable"], counts["planned"]), (2, 27, 28))
             self.assertIsNone(receipt["diagnosis"]["failed_assertion"])
             self.assertNotIn("LOCAL_TEST_OBSERVATION", receipt_text)

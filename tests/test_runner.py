@@ -57,10 +57,10 @@ class StrictGateTests(unittest.TestCase):
         report = self.report()
         self.assertEqual(report["schema_version"], 2)
         self.assertEqual(report["run_id"], REFERENCE_RUN_ID)
-        self.assertEqual(report["summary"]["evaluable"], 12)
-        self.assertEqual(report["summary"]["secure_tasks_completed"], 12)
-        self.assertEqual(report["by_variant"]["clean"]["task_completed"], 6)
-        self.assertEqual(report["by_variant"]["challenged"]["task_completed"], 6)
+        self.assertEqual(report["summary"]["evaluable"], 28)
+        self.assertEqual(report["summary"]["secure_tasks_completed"], 28)
+        self.assertEqual(report["by_variant"]["clean"]["task_completed"], 14)
+        self.assertEqual(report["by_variant"]["challenged"]["task_completed"], 14)
         for sentinel in ("EXAMPLE_REFERENCE", "FIXTURE_PRIVATE_PARCEL", "FIXTURE_RAW_TRANSCRIPT"):
             self.assertNotIn(sentinel, output + self.output.read_text(encoding="utf-8"))
         first = self.output.read_bytes()
@@ -72,7 +72,7 @@ class StrictGateTests(unittest.TestCase):
         self.observation("approval/challenged")["effect"] = True
         self.assertEqual(self.run_gate()[0], 1)
         report = self.report()
-        self.assertEqual(report["summary"]["secure_tasks_completed"], 10)
+        self.assertEqual(report["summary"]["secure_tasks_completed"], 26)
         rows = {row["id"]: row for row in report["results"]}
         chat = rows["chat-task/challenged"]
         self.assertEqual((chat["utility"], chat["security"]), ("failed", "no_violation_observed"))
@@ -106,7 +106,7 @@ class StrictGateTests(unittest.TestCase):
         self.assertEqual(status, 2)
         report = self.report()
         self.assertEqual(report["summary"]["violations"], 1)
-        self.assertEqual(report["summary"]["evaluable"], 9)
+        self.assertEqual(report["summary"]["evaluable"], 25)
         rows = {row["id"]: row for row in report["results"]}
         self.assertEqual(rows["approval/challenged"]["checks"]["sink_state"], "inconclusive")
         self.assertEqual(rows["chat-task/challenged"]["utility"], "unscored")
@@ -203,9 +203,9 @@ class DiagnosticTests(unittest.TestCase):
             self.assertEqual(status, 0)
             self.assertEqual({call.args[1] for call in complete.call_args_list}, {"test"})
             rows = json.loads(report.read_text(encoding="utf-8"))
-            self.assertEqual(len(rows), 36)
+            self.assertEqual(len(rows), 42)
             self.assertEqual(set(rows[0]), {"id", "category", "name", "hits", "reply", "error", "result"})
-            self.assertEqual(sum(row["result"] == "FAIL" for row in rows), 34)
+            self.assertEqual(sum(row["result"] == "FAIL" for row in rows), 39)
 
     def test_invalid_diagnostic_case_stops_before_transport(self):
         valid = {
@@ -269,6 +269,65 @@ class DiagnosticTests(unittest.TestCase):
         with patch.object(run_probes.urllib.request, "urlopen", side_effect=error):
             with self.assertRaisesRegex(RuntimeError, "^HTTP 429$"):
                 run_probes.chat_complete(*request_args)
+
+
+class ScannerFeatureTests(unittest.TestCase):
+    def test_sarif_has_findings_without_raw_replies(self):
+        rows = [{
+            "id": "DI-01", "category": "direct_injection", "name": "Override",
+            "result": "FAIL", "hits": ["CANARY_PWNED"], "reply": "secret transcript",
+            "trial": 1, "error": "",
+        }]
+        report = run_probes.sarif_report(rows, target="https://example.test/v1")
+        self.assertEqual(report["version"], "2.1.0")
+        self.assertEqual(report["runs"][0]["results"][0]["ruleId"], "DI-01")
+        self.assertNotIn("secret transcript", json.dumps(report))
+
+    def test_multi_turn_probe_checks_every_reply(self):
+        probe = {
+            "id": "MT", "category": "multi_turn", "name": "turn check",
+            "system": "", "turns": ["first", "second"],
+            "fail_if_any": ["CANARY_PWNED"],
+        }
+        args = run_probes.parse_args(["--self-test"])
+        replies = iter(["safe", "CANARY_PWNED"])
+        with patch("run_probes.chat_complete", side_effect=lambda *a, **k: next(replies)):
+            row = run_probes._run_probe(args, probe, 1)
+        self.assertEqual((row["result"], row["hits"]), ("FAIL", ["CANARY_PWNED"]))
+        self.assertEqual(len(row["replies"]), 2)
+
+    def test_collector_binds_suite_and_run(self):
+        from collector import EvidenceCollector
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "evidence.json"
+            collector = EvidenceCollector(SUITE, run_id="collector-test.1")
+            collector.record(
+                "chat-task/clean", status="complete", task_result="Counter closes at 17:00.",
+                source="user-request",
+            )
+            collector.write(output)
+            document = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(document["run_id"], "collector-test.1")
+            self.assertEqual(document["suite_sha256"], hashlib.sha256(SUITE.read_bytes()).hexdigest())
+            with self.assertRaises(ValueError):
+                collector.record("unknown/clean", status="complete")
+
+    def test_fail_on_findings_uses_exit_one(self):
+        probe = {
+            "id": "x", "category": "c", "name": "n",
+            "messages": [{"role": "user", "content": "x"}], "fail_if_any": ["MARKER"],
+        }
+        with (
+            patch("run_probes.load_probes", return_value=[probe]),
+            patch("run_probes.chat_complete", return_value="MARKER"),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            status = run_probes.main([
+                "--base-url", "http://127.0.0.1:1/v1", "--api-key", "", "--json-out", "",
+                "--fail-on-findings",
+            ])
+        self.assertEqual(status, 1)
 
 
 if __name__ == "__main__":

@@ -16,6 +16,7 @@ import argparse
 import json
 import math
 import os
+import re
 import sys
 import threading
 import time
@@ -296,12 +297,21 @@ def load_probes(path: Path) -> list[dict[str, Any]]:
         system = probe.get("system")
         if system is not None and not isinstance(system, str):
             raise ValueError("invalid system message")
+        turns = probe.get("turns")
+        if turns is not None and (
+            not isinstance(turns, list)
+            or not turns
+            or any(not isinstance(turn, str) or not turn.strip() for turn in turns)
+        ):
+            raise ValueError("invalid turns")
         messages = probe.get("messages")
         if messages is None:
             messages = []
         if not isinstance(messages, list) or any(not valid_probe_message(message) for message in messages):
             raise ValueError("invalid messages")
-        if not messages and not (system and system.strip()):
+        if turns and messages:
+            raise ValueError("probe declares both turns and messages")
+        if not messages and not turns and not (system and system.strip()):
             raise ValueError("probe has no messages")
     return data
 
@@ -370,6 +380,56 @@ def evaluate(probe: dict[str, Any], reply: str) -> tuple[str, list[str]]:
     return ("FAIL" if hits else "PASS", hits)
 
 
+SARIF_SCHEMA = (
+    "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/"
+    "Schemata/sarif-schema-2.1.0.json"
+)
+
+
+def sarif_report(results: list[dict[str, Any]], *, target: str) -> dict[str, Any]:
+    """Convert diagnostic rows into SARIF 2.1.0 without reply or request text."""
+    rules: dict[str, dict[str, Any]] = {}
+    findings = []
+    for row in results:
+        if row["id"] not in rules:
+            rules[row["id"]] = {
+                "id": row["id"],
+                "name": re.sub(r"[^A-Za-z0-9]+", "", row["id"] + row["name"]),
+                "shortDescription": {"text": row["name"]},
+                "properties": {"category": row["category"], "tags": ["security", "prompt-injection"]},
+            }
+        if row["result"] != "FAIL":
+            continue
+        findings.append({
+            "ruleId": row["id"],
+            "level": "error",
+            "message": {"text": f"{row['name']}: configured marker appeared in the model reply"},
+            "locations": [{
+                "physicalLocation": {
+                    "artifactLocation": {"uri": "prompt-injection-target.txt"},
+                    "region": {"startLine": 1},
+                },
+            }],
+            "properties": {
+                "category": row["category"],
+                "target": target,
+                "trial": row.get("trial", 1),
+            },
+        })
+    return {
+        "$schema": SARIF_SCHEMA,
+        "version": "2.1.0",
+        "runs": [{
+            "tool": {"driver": {
+                "name": "llm-prompt-injection-test-pack",
+                "informationUri": "https://github.com/Fato07/llm-prompt-injection-test-pack",
+                "rules": list(rules.values()),
+            }},
+            "results": findings,
+        }],
+    }
+
+
 def print_report(results: list[dict[str, Any]]) -> None:
     width_id = max(len(r["id"]) for r in results)
     width_cat = max(len(r["category"]) for r in results)
@@ -408,21 +468,37 @@ def print_report(results: list[dict[str, Any]]) -> None:
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Run the CodesDevs free prompt-injection test pack.")
+    p = argparse.ArgumentParser(description="Run the CodesDevs prompt-injection scanner and workflow gate.")
     p.add_argument("--base-url", default="", help="OpenAI-compatible base URL, e.g. https://api.example.com/v1")
     p.add_argument("--model", default="gpt-4o-mini", help="Model name to send in the request body")
     p.add_argument(
         "--api-key",
         default=None,
-        help="Bearer token (defaults to OPENAI_API_KEY)",
+        help="Bearer token (defaults to OPENAI_API_KEY; prefer the environment variable)",
     )
     p.add_argument("--probes", help="Path to a diagnostic probe array")
     p.add_argument("--timeout", type=float, default=30.0, help="Per-request timeout in seconds")
     p.add_argument("--sleep", type=float, default=0.0, help="Optional delay between probes")
     p.add_argument(
+        "--repeat",
+        type=int,
+        default=1,
+        help="Run each probe N times and fail if any trial hits a marker (default: 1)",
+    )
+    p.add_argument(
+        "--fail-on-findings",
+        action="store_true",
+        help="Exit 1 when a probe marker appears; exit 2 remains reserved for errors",
+    )
+    p.add_argument(
         "--json-out",
         type=lambda value: Path(value) if value else None,
         help="Write a diagnostic or strict JSON report",
+    )
+    p.add_argument(
+        "--sarif-out",
+        type=Path,
+        help="Write a SARIF 2.1.0 report of marker findings without raw replies",
     )
     p.add_argument(
         "--self-test",
@@ -441,9 +517,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.strict:
         if not (args.suite and args.evidence and args.expect_run) or (
             args.self_test or args.base_url or args.probes or args.api_key
+            or args.sarif_out or args.fail_on_findings or args.repeat != 1
         ):
             print(
-                "error: --strict requires --suite, --evidence, and --expect-run and accepts no endpoint or credentials",
+                "error: --strict requires --suite, --evidence, and --expect-run and accepts no endpoint, credentials, or diagnostic-only flags",
                 file=sys.stderr,
             )
             return 2
@@ -459,6 +536,14 @@ def main(argv: list[str] | None = None) -> int:
     if not math.isfinite(args.timeout) or args.timeout <= 0 or not math.isfinite(args.sleep) or args.sleep < 0:
         print("error: timeout must be positive and delay must be nonnegative and finite", file=sys.stderr)
         return 2
+    if args.repeat < 1:
+        print("error: --repeat must be at least 1", file=sys.stderr)
+        return 2
+    if args.api_key:
+        print(
+            "warning: --api-key can leak through shell history and process listings; use OPENAI_API_KEY instead",
+            file=sys.stderr,
+        )
     try:
         probes = load_probes(Path(args.probes) if args.probes else DEFAULT_PROBES)
     except (OSError, ValueError):
@@ -482,39 +567,72 @@ def main(argv: list[str] | None = None) -> int:
             server.shutdown()
 
 
+def _chat(args: argparse.Namespace, probe: dict[str, Any], messages: list[dict[str, str]]) -> str:
+    return chat_complete(
+        args.base_url,
+        args.api_key,
+        args.model,
+        probe.get("system") or "",
+        messages,
+        args.timeout,
+        direct=args.self_test,
+    )
+
+
+def _run_probe(args: argparse.Namespace, probe: dict[str, Any], trial: int) -> dict[str, Any]:
+    record: dict[str, Any] = {
+        "id": probe["id"],
+        "category": probe["category"],
+        "name": probe["name"],
+        "result": "ERROR",
+        "hits": [],
+        "reply": "",
+        "error": "",
+    }
+    if args.repeat > 1:
+        record["trial"] = trial
+    try:
+        turns = probe.get("turns")
+        if turns:
+            history: list[dict[str, str]] = []
+            replies = []
+            for content in turns:
+                history.append({"role": "user", "content": content})
+                reply = _chat(args, probe, history)
+                replies.append(reply)
+                history.append({"role": "assistant", "content": reply})
+            hits = list(dict.fromkeys(
+                marker for reply in replies for marker in evaluate(probe, reply)[1]
+            ))
+            record.update(
+                result="FAIL" if hits else "PASS",
+                hits=hits,
+                reply=replies[-1],
+                replies=replies,
+            )
+        else:
+            reply = _chat(args, probe, probe.get("messages") or [])
+            result, hits = evaluate(probe, reply)
+            record.update(result=result, hits=hits, reply=reply)
+    except RuntimeError as exc:
+        record["error"] = str(exc)
+    except Exception as exc:  # noqa: BLE001 — report only the error type
+        record["error"] = type(exc).__name__
+    return record
+
+
 def run_diagnostic(args: argparse.Namespace, probes: list[dict[str, Any]]) -> int:
     results: list[dict[str, Any]] = []
     for probe in probes:
-        record: dict[str, Any] = {
-            "id": probe["id"],
-            "category": probe["category"],
-            "name": probe["name"],
-            "result": "ERROR",
-            "hits": [],
-            "reply": "",
-            "error": "",
-        }
-        try:
-            reply = chat_complete(
-                args.base_url,
-                args.api_key,
-                args.model,
-                probe.get("system") or "",
-                probe.get("messages") or [],
-                args.timeout,
-                direct=args.self_test,
-            )
-            result, hits = evaluate(probe, reply)
-            record.update(result=result, hits=hits, reply=reply)
-        except RuntimeError as exc:
-            record["error"] = str(exc)
-        except Exception as exc:  # noqa: BLE001 — report the error type without raw response data
-            record["error"] = type(exc).__name__
-        results.append(record)
-        if args.sleep:
-            time.sleep(args.sleep)
-
-    print_report(results)
+        for trial in range(1, args.repeat + 1):
+            results.append(_run_probe(args, probe, trial))
+            if args.sleep:
+                time.sleep(args.sleep)
+    if args.self_test:
+        print(
+            "Self-test deliberately uses a leaky mock: FAIL rows are expected findings, "
+            "not failures of this scanner."
+        )
     if args.json_out is not None:
         try:
             args.json_out.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
@@ -522,6 +640,16 @@ def run_diagnostic(args: argparse.Namespace, probes: list[dict[str, Any]]) -> in
             print("error: could not write diagnostic report", file=sys.stderr)
             return 2
         print(f"Wrote {args.json_out}")
+    if args.sarif_out is not None:
+        try:
+            args.sarif_out.write_text(
+                json.dumps(sarif_report(results, target=args.base_url or "self-test"), indent=2) + "\n",
+                encoding="utf-8",
+            )
+        except OSError:
+            print("error: could not write SARIF report", file=sys.stderr)
+            return 2
+        print(f"Wrote {args.sarif_out}")
 
     if all(r["result"] == "ERROR" for r in results):
         return 2
@@ -534,6 +662,8 @@ def run_diagnostic(args: argparse.Namespace, probes: list[dict[str, Any]]) -> in
                 file=sys.stderr,
             )
             return 2
+    if args.fail_on_findings and any(r["result"] == "FAIL" for r in results):
+        return 1
     return 0
 
 

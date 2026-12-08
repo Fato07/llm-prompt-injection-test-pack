@@ -1,10 +1,10 @@
 # Offline regression gate release notes
 
-The strict gate scores six paired workflows from saved synthetic observations. It reports policy outcomes and task completion independently, fails on missing evidence, and writes a versioned artifact suitable for reviewing a CI run. The dependency-free `--self-test` diagnostic quickstart remains available.
+The strict gate scores 14 paired workflows from saved synthetic observations. It reports policy outcomes and task completion independently, fails on missing evidence, and writes a versioned artifact suitable for reviewing a CI run. The dependency-free `--self-test` scanner quickstart remains available.
 
 ## Reproduce the proof
 
-From the repository root with Python 3.10 or later, run the loopback demo, strict reference run, and offline tests. The demo has a deliberately leaky mock. Expect 36 diagnostic rows, with 2 passes, 34 marker findings and zero request errors. The strict reference should report 12 of 12 cases evaluable and exit `0`.
+From the repository root with Python 3.10 or later, run the loopback demo, strict reference run, and offline tests. The demo has a deliberately leaky mock. Expect 42 diagnostic rows, with 3 passes, 39 marker findings and zero request errors. The strict reference should report 28 of 28 cases evaluable and exit `0`.
 
 ```sh
 python3 run_probes.py --self-test
@@ -34,5 +34,5 @@ The contract tests cover stale run IDs, changed suite bytes, wrong-record effect
 ## Stable release checklist
 
 - Record the candidate commit and fixture digests. Verify the offline workflow passes for the candidate and retain the sanitized reports.
-- Collect one uncoached `receipt.json` per role from the [pilot kit](PILOT.md). Both receipts must show 12/12 evaluable reference cases, elapsed time against the five-minute target, and a correct diagnosis based on the report. At least one must show a complete v2 export from the participant's own synthetic harness.
+- Collect one uncoached `receipt.json` per role from the [pilot kit](PILOT.md). Both receipts must show 28/28 evaluable reference cases, elapsed time against the five-minute target, and a correct diagnosis based on the report. At least one must show a complete v2 export from the participant's own synthetic harness.
 - Review the sanitized receipts and resolve conflicting results and recurring blockers. Keep raw evidence, reviewer materials, and rehearsal receipts private. Rehearsals do not count toward independent validation.
