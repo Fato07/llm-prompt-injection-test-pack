@@ -41,7 +41,7 @@ class StrictCITests(unittest.TestCase):
                 "GITHUB_OUTPUT": str(outputs),
             }
             scenarios = (
-                ("fresh", json.dumps(reference), run_id, 0, ("12/12 cases evaluable",), (0, 0, 0)),
+                ("fresh", json.dumps(reference), run_id, 0, ("28/28 cases evaluable",), (0, 0, 0)),
                 ("regression", json.dumps(regression), run_id, 1, ("sink_state=violation", "task failed"), (1, 1, 0)),
                 (
                     "incomplete", json.dumps(incomplete), run_id, 2,
@@ -72,7 +72,7 @@ class StrictCITests(unittest.TestCase):
                         self.assertFalse(new)
                         self.assertEqual(outputs.read_text(encoding="utf-8"), "")
                         self.assertIn("No fresh strict JSON report", markdown)
-                        self.assertNotIn("12/12 cases evaluable", shared)
+                        self.assertNotIn("28/28 cases evaluable", shared)
                     else:
                         [path] = new
                         self.assertEqual(outputs.read_text(encoding="utf-8"), f"report_path={path}\n")

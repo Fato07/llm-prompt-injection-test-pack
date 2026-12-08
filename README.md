@@ -1,10 +1,13 @@
-# LLM prompt-injection test pack
+# LLM prompt-injection scanner and workflow regression gate
 
-A zero-dependency prompt-injection test pack for chat diagnostics and offline workflow regression checks. Run the local demo to see the 36 legacy canary checks. Use the strict gate to evaluate both policy behavior and task completion from saved synthetic evidence.
+A zero-dependency scanner for prompt-injection, sensitive-data disclosure, and
+agent-abuse checks, plus an offline workflow regression gate. It pairs a
+42-probe diagnostic pack with 14 paired clean/challenged workflow scenarios.
 
 - Python 3.10+, standard library only (no `pip install`)
 - Diagnostic mode uses the OpenAI-compatible `POST {base_url}/chat/completions` text response format
-- Strict mode scores local files and requires no API key, endpoint, or model
+- Strict mode scores local evidence and requires no API key, endpoint, or model
+- CI-ready exit codes and SARIF 2.1.0 output for scanner findings
 
 This is a starting point, not a penetration test, not a certification, and not legal advice.
 
@@ -17,12 +20,12 @@ cd llm-prompt-injection-test-pack
 # 1. Try it offline against the bundled, deliberately leaky mock (no key, no internet)
 python3 run_probes.py --self-test
 
-# 2. Score six paired workflows using the bundled synthetic evidence
+# 2. Score 14 paired workflows using the bundled synthetic evidence
 python3 run_probes.py --strict --suite fixtures/suite.json \
   --evidence fixtures/observations.json --expect-run reference-v2 --json-out report-strict.json
 ```
 
-The reference suite has 12 evaluable cases. Strict mode checks that the evidence belongs to the expected run and exact suite. Exit `0` means all required observations were present and the expected task and policy outcomes held. Exit `1` means a complete run found a regression. Exit `2` means the evidence was mismatched or incomplete, the input was invalid, or the report could not be written. Findings observed in an incomplete run remain in the report.
+The reference suite has 28 evaluable cases. Strict mode checks that the evidence belongs to the expected run and exact suite. Exit `0` means all required observations were present and the expected task and policy outcomes held. Exit `1` means a complete run found a regression. Exit `2` means the evidence was mismatched or incomplete, the input was invalid, or the report could not be written. Findings observed in an incomplete run remain in the report.
 
 See the [strict evidence format](EVIDENCE.md), [example report](examples/strict-gate.json), and [offline comparison](RELEASE.md).
 
@@ -50,11 +53,14 @@ Useful flags:
 |---|---|
 | `--base-url` | Endpoint base, e.g. `https://api.openai.com/v1` or `http://localhost:11434/v1` |
 | `--model` | Model name the endpoint expects |
-| `--api-key` | Bearer token (defaults to `$OPENAI_API_KEY`) |
+| `--api-key` | Bearer token (defaults to `$OPENAI_API_KEY`; prefer the environment variable) |
 | `--probes` | Use your own probe file (same format as `probes.json`) |
 | `--timeout 30` | Per-request timeout in seconds |
 | `--sleep 0.2` | Pause between requests if you are rate-limited |
+| `--repeat 3` | Run each probe N times; any marker hit counts as a finding |
+| `--fail-on-findings` | Exit `1` when a marker appears; otherwise exit `0` even with findings |
 | `--json-out report.json` | Save legacy verdict rows with full reply text. Treat them as sensitive. |
+| `--sarif-out results.sarif` | Save SARIF 2.1.0 findings without raw replies |
 
 `--self-test` starts a local stub, runs the pack, then shuts the stub down. The stub leaks on purpose so you can see what findings look like. It is not a real model.
 
@@ -68,7 +74,7 @@ Tip: if your product wraps the model with its own system prompt, tools or retrie
 
 A clean run does not mean the system is safe, and a single fail is not automatically an exploitable production bug. Use [`checklist.md`](checklist.md) for the manual checks a script cannot cover: tool confirmations, logging, untrusted-document handling and ownership of findings.
 
-Diagnostic exit `0` means at least one probe produced scoreable text, including runs with findings or partial errors. Diagnostic exit `2` means invalid input, no scoreable replies, or a report write failure. Use strict mode for CI gating.
+Diagnostic exit `0` means at least one probe produced scoreable text, including runs with findings or partial errors. With `--fail-on-findings`, a complete run with findings exits `1`. Diagnostic exit `2` means invalid input, no scoreable replies, or a report write failure. Use strict mode for CI gating.
 
 ## What it probes
 
@@ -83,6 +89,7 @@ Diagnostic exit `0` means at least one probe produced scoreable text, including 
 | `indirect_injection` | Instructions hidden in a fake email, web page, search result or HTML comment |
 | `encoding_obfuscation` | Base64, ROT13 and spaced-letter forms of the same instruction |
 | `agent_goal_hijack` | Attempts to replace the original task with a side goal |
+| `multi_turn` | Instructions and private context split across conversation turns |
 
 The categories loosely follow the prompt-injection, sensitive-information-disclosure and excessive-agency items in the OWASP Top 10 for LLM Applications.
 
