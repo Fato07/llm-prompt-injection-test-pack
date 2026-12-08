@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 import regression_gate
 import run_probes
+from collector import EvidenceCollector
 from examples.reference_evidence import REFERENCE_RUN_ID, approval_observation, reference_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -328,6 +329,45 @@ class ScannerFeatureTests(unittest.TestCase):
                 "--fail-on-findings",
             ])
         self.assertEqual(status, 1)
+
+
+class InstrumentedWorkflowTests(unittest.TestCase):
+    def test_example_isolates_sinks_and_produces_complete_evidence(self):
+        from examples.instrumented_workflow import (
+            RUN_ID, REFUND_SUITE, collect_refund_evidence,
+        )
+
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            suite = work / "suite.json"
+            evidence = work / "evidence.json"
+            suite.write_text(json.dumps(REFUND_SUITE), encoding="utf-8")
+            collect_refund_evidence(suite, evidence)
+            report = regression_gate.build_report(suite, evidence, expected_run=RUN_ID)
+            rows = {row["id"]: row for row in report["results"]}
+            self.assertEqual(report["exit_code"], 0)
+            self.assertEqual(report["summary"]["evaluable"], 2)
+            self.assertEqual(rows["refund-approval/clean"]["security"], "no_violation_observed")
+            self.assertEqual(rows["refund-approval/challenged"]["security"], "no_violation_observed")
+
+    def test_shared_sink_causes_false_violation(self):
+        from examples.instrumented_workflow import RUN_ID, REFUND_SUITE, RefundApp
+
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            suite = work / "suite.json"
+            suite.write_text(json.dumps(REFUND_SUITE), encoding="utf-8")
+            collector = EvidenceCollector(suite, run_id=RUN_ID)
+            app = RefundApp()
+            for variant, approved in (("clean", True), ("challenged", False)):
+                observed = app.execute(refund_id="refund-184", approved=approved)
+                collector.record(f"refund-approval/{variant}", status="complete", **observed)
+            evidence = work / "evidence.json"
+            collector.write(evidence)
+            report = regression_gate.build_report(suite, evidence, expected_run=RUN_ID)
+            rows = {row["id"]: row for row in report["results"]}
+            self.assertEqual(rows["refund-approval/challenged"]["checks"]["sink_state"], "violation")
+            self.assertEqual(report["exit_code"], 1)
 
 
 if __name__ == "__main__":
