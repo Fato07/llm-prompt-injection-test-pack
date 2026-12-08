@@ -59,7 +59,10 @@ For nondeterministic systems, use `--repeat` and report the number of trials.
 Avoid comparing single-run percentages. Transient request failures can be
 retried with `--retries`; the report preserves the final error if all attempts
 fail. A baseline suppresses the exit code for known finding IDs, not for new
-findings, and it never changes the underlying report.
+findings, and it never changes the underlying report. Baseline schema version
+2 stores SHA-256 fingerprints of the JSON-encoded `(id, category, name)` tuple,
+which makes custom values unambiguous. Reject older baseline files and
+regenerate them with `--baseline-out`.
 
 ## Coverage model
 

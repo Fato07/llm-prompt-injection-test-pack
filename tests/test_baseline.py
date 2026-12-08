@@ -41,6 +41,17 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual([row["id"] for row in new], ["TA-01"])
         self.assertEqual([row["id"] for row in known], ["DI-01"])
 
+    def test_fingerprint_components_cannot_collide(self):
+        first = {"id": "a|b", "category": "c", "name": "n"}
+        second = {"id": "a", "category": "b|c", "name": "n"}
+        self.assertNotEqual(fingerprint(first), fingerprint(second))
+        self.assertRegex(fingerprint(first), r"^[0-9a-f]{64}$")
+
+    def test_fingerprint_does_not_include_reply_or_marker_values(self):
+        row = self.rows()[0]
+        changed = {**row, "hits": ["DIFFERENT"], "reply": "different transcript"}
+        self.assertEqual(fingerprint(row), fingerprint(changed))
+
     def test_baseline_round_trips(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "baseline.json"
@@ -55,8 +66,10 @@ class BaselineTests(unittest.TestCase):
             path = Path(directory) / "baseline.json"
             for document in (
                 {"schema_version": 999, "fingerprints": []},
+                {"schema_version": 1, "fingerprints": []},
                 {"schema_version": 1, "fingerprints": [""]},
-                {"schema_version": 1, "fingerprints": "not-a-list"},
+                {"schema_version": 2, "fingerprints": ["not-a-sha256"]},
+                {"schema_version": 2, "fingerprints": "not-a-list"},
             ):
                 with self.subTest(document=document):
                     path.write_text(json.dumps(document), encoding="utf-8")

@@ -23,7 +23,8 @@ All notable changes to this project are documented here.
   severity/OWASP/CWE metadata in diagnostic reports.
 - JSON Schemas for probes, suites, and evidence.
 - Baseline ratcheting (`--baseline`, `--baseline-out`), JUnit XML, retry
-  backoff, and optional severity/OWASP/CWE metadata.
+  backoff, and optional severity/OWASP/CWE metadata. Baseline schema version 2
+  uses SHA-256 over a JSON-encoded tuple to prevent ambiguous fingerprints.
 - Explicit assurance-boundary document and release checklist.
 
 ### Changed

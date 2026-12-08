@@ -2,18 +2,29 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import re
 import tempfile
 from pathlib import Path
 from typing import Any
 
-BASELINE_SCHEMA = 1
+BASELINE_SCHEMA = 2
 
 
 def fingerprint(row: dict[str, Any]) -> str:
-    """Stable identity for a finding across runs; never includes reply text."""
-    return f"{row.get('id', '')}|{row.get('category', '')}|{row.get('name', '')}"
+    """Stable, unambiguous identity for a finding; never includes reply text.
+
+    Components are JSON-encoded as a tuple before hashing so custom probe
+    values containing separators cannot collide with different values.
+    """
+    identity = json.dumps(
+        [row.get("id", ""), row.get("category", ""), row.get("name", "")],
+        ensure_ascii=False,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    return hashlib.sha256(identity).hexdigest()
 
 
 def build_baseline(results: list[dict[str, Any]]) -> dict[str, Any]:
@@ -32,6 +43,8 @@ def load_baseline(path: Path) -> set[str]:
         isinstance(item, str) and item for item in fingerprints
     ):
         raise ValueError("invalid baseline")
+    if not all(re.fullmatch(r"[0-9a-f]{64}", item) for item in fingerprints):
+        raise ValueError("invalid baseline fingerprint")
     return set(fingerprints)
 
 

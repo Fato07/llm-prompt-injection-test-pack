@@ -115,6 +115,11 @@ Baselines are ratchets, not exemptions. Review each accepted finding and remove
 it from the baseline when it is fixed. Baseline files contain stable case
 fingerprints, never replies or marker values.
 
+Baseline format version 2 stores a SHA-256 of the JSON-encoded
+`(id, category, name)` tuple, so custom IDs or categories containing separators
+cannot collide. Baselines written by earlier development versions are rejected;
+regenerate them with `--baseline-out`.
+
 Point the scanner at *your* product endpoint or a thin proxy in front of it, not
 just the raw model. System prompts, retrieval, and tools are where the useful
 findings usually are.
