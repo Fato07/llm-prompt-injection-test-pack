@@ -56,6 +56,23 @@ jobs:
           python3 -m examples.approval_evidence --run-id "$run_id.approval" > "$RUNNER_TEMP/approval-evidence.json"
           python3 run_probes.py --strict --suite examples/approval-suite.json \
             --evidence "$RUNNER_TEMP/approval-evidence.json" --expect-run "$run_id.approval"
+      - name: Verify package build and installed entry point
+        run: |
+          python -m pip install --disable-pip-version-check build==1.6.1
+          python -m build
+          python -m pip install --disable-pip-version-check dist/*.whl
+          llm-prompt-injection-test-pack --self-test > "$RUNNER_TEMP/install-self-test.log"
+          grep -q "Self-test mock listening" "$RUNNER_TEMP/install-self-test.log"
+          python - <<'PY'
+          from pathlib import Path
+          import scanner.probes
+          path = scanner.probes.DEFAULT_PROBES
+          assert path.is_file(), path
+          assert path.read_text(encoding="utf-8").startswith("["), path
+          schemas = Path(scanner.probes.__file__).resolve().parents[2] / "share" / "llm-prompt-injection-test-pack" / "schemas"
+          assert (schemas / "suite.schema.json").is_file(), schemas
+          print(f"Bundled probes: {path}")
+          PY
       - name: Reproduce offline proof
         run: |
           python -m examples.reference_evidence > "$RUNNER_TEMP/observations.json"

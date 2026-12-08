@@ -1,0 +1,31 @@
+name: Feature request
+description: Propose a probe, assertion, integration, or workflow improvement
+title: "feat: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What testing or assurance gap does this address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: Keep payloads synthetic and avoid unnecessary dependencies.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence or references
+      description: Links to public guidance, CVEs, or documentation
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety
+      options:
+        - label: This proposal uses synthetic canaries or harmless test data only
+          required: true
