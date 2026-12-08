@@ -23,9 +23,15 @@ def _candidate_roots() -> tuple[Path, ...]:
     override = os.environ.get("LLM_PROMPT_INJECTION_DATA")
     if override:
         roots.append(Path(override))
-    roots.append(Path(sysconfig.get_path("data")) / DATA_DIRECTORY)
-    roots.append(checkout_root() / DATA_DIRECTORY)
-    roots.append(checkout_root())
+    checkout = checkout_root()
+    if (checkout / "probes.json").is_file():
+        # Source checkout: its files are authoritative, even if a different
+        # version is installed in the active Python environment.
+        roots.append(checkout)
+        roots.append(checkout / DATA_DIRECTORY)
+    else:
+        roots.append(Path(sysconfig.get_path("data")) / DATA_DIRECTORY)
+        roots.append(checkout / DATA_DIRECTORY)
     return tuple(roots)
 
 

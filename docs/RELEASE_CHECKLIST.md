@@ -32,9 +32,10 @@ python3 run_probes.py --strict --suite examples/retrieval-suite.json \
 python3 -m examples.approval_evidence --run-id release-check > /tmp/approval.json
 python3 run_probes.py --strict --suite examples/approval-suite.json \
   --evidence /tmp/approval.json --expect-run release-check
+python3 -m pip install --disable-pip-version-check build==1.6.1
 python3 -m build
 python3 -m pip install --force-reinstall dist/*.whl
-llm-prompt-injection-test-pack --self-test
+cd /tmp && llm-prompt-injection-test-pack --version && llm-prompt-injection-test-pack --self-test
 ```
 
 - [ ] Reference observations and proof reproduce byte-for-byte.

@@ -19,8 +19,6 @@ All notable changes to this project are documented here.
 - Security policy, contributing guide, code of conduct, issue templates, and
   dependency-update configuration.
 - PyPI packaging metadata with no runtime dependencies.
-- JUnit XML output, baseline ratchet files, retry/backoff, and optional
-  severity/OWASP/CWE metadata in diagnostic reports.
 - JSON Schemas for probes, suites, and evidence.
 - Baseline ratcheting (`--baseline`, `--baseline-out`), JUnit XML, retry
   backoff, and optional severity/OWASP/CWE metadata. Baseline schema version 2
