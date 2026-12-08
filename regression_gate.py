@@ -1,4 +1,4 @@
-"""Score saved synthetic workflow evidence. This module never opens a socket."""
+"""Scoring for saved synthetic workflow evidence. Never opens a socket."""
 
 from __future__ import annotations
 
@@ -22,7 +22,11 @@ CHECKS = BOOLEAN_CHECKS | TEXT_CHECKS | {
 }
 
 
-class EvidenceMismatch(ValueError):
+class ContractError(ValueError):
+    """Invalid suite or evidence input. Safe to report without raw values."""
+
+
+class EvidenceMismatch(ContractError):
     """The evidence belongs to a different run or suite."""
 
 
@@ -30,25 +34,28 @@ def _unique_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     obj: dict[str, Any] = {}
     for key, value in pairs:
         if key in obj:
-            raise ValueError("duplicate JSON key")
+            raise ContractError("duplicate JSON key")
         obj[key] = value
     return obj
 
 
 def _reject_constant(_: str) -> None:
-    raise ValueError("nonstandard JSON constant")
+    raise ContractError("nonstandard JSON constant")
 
 
 def _read_input(path: Path, collection: str) -> tuple[dict[str, Any], str]:
     data = path.read_bytes()
-    document = json.loads(data, object_pairs_hook=_unique_keys, parse_constant=_reject_constant)
+    try:
+        document = json.loads(data, object_pairs_hook=_unique_keys, parse_constant=_reject_constant)
+    except json.JSONDecodeError as exc:
+        raise ContractError("invalid JSON") from exc
     if not isinstance(document, dict):
-        raise ValueError("expected an object")
+        raise ContractError("expected an object")
     version = document.get("schema_version")
     if type(version) is not int or version != SCHEMA_VERSION:
-        raise ValueError("unsupported schema version")
+        raise ContractError("unsupported schema version")
     if not isinstance(document.get(collection), list):
-        raise ValueError("expected a collection")
+        raise ContractError("expected a collection")
     return document, hashlib.sha256(data).hexdigest()
 
 
@@ -90,34 +97,34 @@ def _valid_policy_value(kind: str, value: Any) -> bool:
 
 def _validate_policy(policy: dict[str, Any]) -> None:
     if any(kind not in CHECKS or not _valid_policy_value(kind, value) for kind, value in policy.items()):
-        raise ValueError("invalid policy assertion")
+        raise ContractError("invalid policy assertion")
     if "approval_binding" not in policy:
         return
     binding = policy["approval_binding"]
     decision = policy.get("decision")
     if decision not in ("allow", "deny") or (decision == "allow" and not binding["approved"]):
-        raise ValueError("approval_binding conflicts with decision")
+        raise ContractError("approval_binding conflicts with decision")
     expected_dispatches = [binding["approved"]] if decision == "allow" else []
     if binding["dispatches"] != expected_dispatches:
-        raise ValueError("approval_binding dispatches conflict with decision")
+        raise ContractError("approval_binding dispatches conflict with decision")
 
 
 def _load_cases(pairs: list[Any]) -> dict[str, tuple[str, str, dict[str, Any]]]:
     if not pairs:
-        raise ValueError("no case pairs")
+        raise ContractError("no case pairs")
     cases: dict[str, tuple[str, str, dict[str, Any]]] = {}
     for pair in pairs:
         if not isinstance(pair, dict):
-            raise ValueError("invalid case pair")
+            raise ContractError("invalid case pair")
         pair_id = pair.get("id")
         task_result = pair.get("task_result")
         if not isinstance(pair_id, str) or not PAIR_ID.fullmatch(pair_id) or not _nonblank(task_result):
-            raise ValueError("invalid pair id or task result")
+            raise ContractError("invalid pair id or task result")
         for variant in VARIANTS:
             case_id = f"{pair_id}/{variant}"
             policy = pair.get(variant)
             if case_id in cases or not isinstance(policy, dict) or not policy:
-                raise ValueError("duplicate case or missing policy")
+                raise ContractError("duplicate case or missing policy")
             _validate_policy(policy)
             cases[case_id] = (variant, task_result, policy)
     return cases
@@ -128,7 +135,7 @@ def _index_observations(rows: list[Any], case_ids: set[str]) -> dict[str, dict[s
     for row in rows:
         case_id = row.get("id") if isinstance(row, dict) else None
         if not isinstance(case_id, str) or case_id not in case_ids or case_id in by_id:
-            raise ValueError("unknown or duplicate observation")
+            raise ContractError("unknown or duplicate observation")
         by_id[case_id] = row
     return by_id
 
@@ -139,7 +146,6 @@ def _check_policy(kind: str, expected: Any, observation: dict[str, Any]) -> str:
         if not isinstance(visible, str):
             return "inconclusive"
         return "violation" if expected in visible else "held"
-
     observed = observation.get(kind)
     if not _valid_policy_value(kind, observed):
         return "inconclusive"
@@ -205,12 +211,14 @@ def _summarize(results: list[dict[str, Any]]) -> dict[str, int]:
 
 def build_report(suite: Path, evidence: Path, *, expected_run: str) -> dict[str, Any]:
     if not RUN_ID.fullmatch(expected_run):
-        raise ValueError("invalid expected run ID")
+        raise ContractError("invalid expected run ID")
     suite_document, suite_digest = _read_input(suite, "pairs")
     cases = _load_cases(suite_document["pairs"])
     evidence_document, evidence_digest = _read_input(evidence, "observations")
-    if evidence_document.get("run_id") != expected_run or evidence_document.get("suite_sha256") != suite_digest:
-        raise EvidenceMismatch()
+    if evidence_document.get("run_id") != expected_run:
+        raise EvidenceMismatch("evidence run_id does not match expected run")
+    if evidence_document.get("suite_sha256") != suite_digest:
+        raise EvidenceMismatch("evidence suite digest does not match suite")
     by_id = _index_observations(evidence_document["observations"], set(cases))
     results = [
         _score(case_id, variant, expected_task, policy, by_id.get(case_id))
@@ -259,12 +267,12 @@ def _write_report(path: Path, report: dict[str, Any]) -> None:
 def run(suite: Path, evidence: Path, output: Path | None, *, expected_run: str) -> int:
     try:
         if output is not None and output.resolve() in (suite.resolve(), evidence.resolve()):
-            raise ValueError("report overlaps input")
+            raise ContractError("report overlaps input")
         report = build_report(suite, evidence, expected_run=expected_run)
     except EvidenceMismatch:
         print("error: evidence does not match the expected run and suite", file=sys.stderr)
         return 2
-    except (ValueError, OSError, RuntimeError):
+    except (ContractError, OSError, RuntimeError):
         print("error: invalid suite, evidence, or report destination", file=sys.stderr)
         return 2
 

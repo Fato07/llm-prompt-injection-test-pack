@@ -109,11 +109,16 @@ class ConsumerCITests(unittest.TestCase):
             (root / "examples").mkdir()
             for path in (
                 "regression_gate.py", "run_probes.py", "collector.py",
+                "scanner", "probes.json",
                 "examples/consumer_ci.sh", "examples/strict_ci.sh",
                 "examples/approval_evidence.py", "examples/approval-suite.json",
                 "examples/retrieval_evidence.py", "examples/retrieval-suite.json",
             ):
-                shutil.copyfile(ROOT / path, root / path)
+                source = ROOT / path
+                if source.is_dir():
+                    shutil.copytree(source, root / path)
+                else:
+                    shutil.copyfile(source, root / path)
 
             def git(*args):
                 return subprocess.check_output(

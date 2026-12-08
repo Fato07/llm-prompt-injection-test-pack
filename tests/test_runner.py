@@ -204,9 +204,9 @@ class DiagnosticTests(unittest.TestCase):
             self.assertEqual(status, 0)
             self.assertEqual({call.args[1] for call in complete.call_args_list}, {"test"})
             rows = json.loads(report.read_text(encoding="utf-8"))
-            self.assertEqual(len(rows), 42)
+            self.assertEqual(len(rows), 59)
             self.assertEqual(set(rows[0]), {"id", "category", "name", "hits", "reply", "error", "result"})
-            self.assertEqual(sum(row["result"] == "FAIL" for row in rows), 39)
+            self.assertEqual(sum(row["result"] == "FAIL" for row in rows), 51)
 
     def test_invalid_diagnostic_case_stops_before_transport(self):
         valid = {

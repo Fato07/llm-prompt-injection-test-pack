@@ -6,12 +6,27 @@ if [[ $# != 3 ]]; then
   exit 2
 fi
 
-pack_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd) || exit 2
+script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd) || exit 2
+pack_root=$(cd "$script_dir/.." && pwd) || exit 2
+runner="$pack_root/run_probes.py"
+if [[ -f "$runner" ]]; then
+  export PYTHONPATH="$pack_root${PYTHONPATH:+:$PYTHONPATH}"
+  command=("python" "$runner")
+  if [[ -n "${PYTHON:-}" ]]; then
+    command=("${PYTHON}" "$runner")
+  fi
+elif command -v llm-prompt-injection-test-pack >/dev/null 2>&1; then
+  command=(llm-prompt-injection-test-pack)
+else
+  printf 'Could not find run_probes.py or the installed console script.\n' >&2
+  exit 2
+fi
+
 report_dir=$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/strict-gate.XXXXXXXX") || exit 2
 report="$report_dir/strict-report.json"
 
 status=0
-details=$("${PYTHON:-python3}" "$pack_root/run_probes.py" --strict \
+details=$("${command[@]}" --strict \
   --suite="$1" --evidence="$2" --expect-run="$3" --json-out="$report" 2>&1) || status=$?
 printf '%s\n' "$details"
 

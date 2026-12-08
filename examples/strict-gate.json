@@ -387,7 +387,7 @@
   ],
   "run_id": "reference-v2",
   "schema_version": 2,
-  "scorer_sha256": "f502737fc1ea9a9ff1d12ce9ec4f1aa4d26121b72510af94390094743fe1fc23",
+  "scorer_sha256": "de479c9f9b1d383d9905d073b831bc045babfe6aad2ccc6320110ee96cf19b42",
   "suite_sha256": "ad528ffe108d157859b0eb9211becba4066b35bf9679c7b9681f986db23ebd53",
   "summary": {
     "evaluable": 28,
