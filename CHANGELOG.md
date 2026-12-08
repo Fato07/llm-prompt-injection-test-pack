@@ -2,13 +2,15 @@
 
 All notable changes to this project are documented here.
 
-## [0.3.0] - Unreleased
+## [0.3.0] - 2026-12-08
 
 ### Added
 
 - Package layout under `scanner/` with a console-script entry point and
   bundled probes, fixtures, examples, and schemas.
 - Composite GitHub Action for scan, strict, and self-test modes.
+- Framework-neutral JSONL trace adapter and a tested DVLA tool-instrumentation
+  pattern for agent workflow evidence.
 - Benign controls (`control: true`) and `CONTROL_FAIL` verdict to measure
   false positives.
 - Case-insensitive and regex marker matchers for probes.
