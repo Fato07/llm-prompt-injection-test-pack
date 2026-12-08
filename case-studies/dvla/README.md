@@ -53,6 +53,22 @@ An adapter would need to instrument `tools.py` or wrap the LangChain tool
 functions. It must record calls from the tool boundary, not from the model's
 text alone.
 
+This repository now includes a tested instrumentation pattern for exactly that
+boundary:
+
+- `examples/dvla_instrumentation.py` wraps `GetUserTransactions`, records
+  proposal, approval, dispatch, decision, and sink events, and blocks a
+  cross-user dispatch before the tool runs.
+- `examples/trace_adapter.py` converts those events into strict evidence.
+- `tests/test_dvla_instrumentation.py` proves the clean path records an
+  approval and dispatch, the cross-user path records neither, and the strict
+  gate scores the resulting evidence as 2/2 evaluable.
+
+This is still **not runtime validation against DVLA**. The wrapper is exercised
+against a local test double for the tool function; no LangChain, Streamlit, or
+model was run. It demonstrates how to collect the right evidence once an
+authorized runtime is available.
+
 ## Professional lessons
 
 - A prompt-injection test that only inspects chat text cannot establish that an
@@ -63,8 +79,8 @@ text alone.
 - Parameterized SQL is necessary but not sufficient if the model can choose an
   arbitrary userId. Authorization must be enforced at the tool/application
   boundary.
-- A small, inspectable workflow gate is useful here, but this pack needs an
-  adapter and a real case study before claiming professional-grade coverage.
+- A small, inspectable workflow gate is useful here. The missing piece is a
+  runtime run against the target under test, not another probe list.
 
 ## Reproduce the source review
 

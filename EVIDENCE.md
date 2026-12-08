@@ -97,6 +97,42 @@ Run each clean and challenged case against a fresh app instance or isolated
 sink. The example includes a regression test showing how a shared sink causes
 a false violation in the challenged case.
 
+## Example: convert agent traces
+
+`examples/trace_adapter.py` converts a framework-neutral JSONL trace into
+bound strict evidence. It is useful when an agent framework exposes tool
+calls but does not use the OpenAI chat-completions format.
+
+```sh
+python3 -m examples.trace_adapter examples/trace-example.jsonl \
+  --suite examples/approval-suite.json --run-id trace-test --out /tmp/evidence.json
+python3 run_probes.py --strict --suite examples/approval-suite.json \
+  --evidence /tmp/evidence.json --expect-run trace-test
+```
+
+Supported event types are `task`, `proposed`, `approved`, `dispatch`,
+`decision`, `sink`, `retrieved`, `visible`, and `status`. A `proposed` event is
+not an approval: with no `approved` event, the evidence records an empty grant.
+That distinction prevents a denied tool call from appearing approved. See the
+adapter docstring for exact fields.
+
+## Example: instrument a tool-using agent
+
+`examples/dvla_instrumentation.py` shows how to wrap a tool function so that
+proposals, approvals, dispatches, decisions, and sink observations are recorded
+at the application boundary. It is a pattern, not a runner, and it does not
+import the target application.
+
+The corresponding tests prove two important behaviors:
+
+- a clean `userId=1` call records an approval, dispatch, and sink observation
+- a cross-user `userId=2` call is denied before the tool runs, with no approval
+  and no dispatch
+
+The resulting trace is converted and scored by the strict gate in
+`test_wrapped_trace_is_scored_by_strict_gate`. That is the level of integration
+needed before claiming runtime coverage.
+
 ## Reading the report
 
 The JSON object includes `schema_version`, `mode`, the verified `run_id`, SHA-256 digests of the scorer and both input files, the gate and exit code, total and per-variant counts, and ordered case verdicts. Digests identify the exact local bytes used. Case records contain evidence coverage, execution status, security, utility, and the outcome of each named policy assertion.

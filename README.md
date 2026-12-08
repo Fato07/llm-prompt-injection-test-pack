@@ -55,6 +55,12 @@ python3 run_probes.py --strict --suite examples/retrieval-suite.json \
 python3 -m examples.approval_evidence --run-id local > /tmp/approval.json
 python3 run_probes.py --strict --suite examples/approval-suite.json \
   --evidence /tmp/approval.json --expect-run local
+
+# 4. Convert framework-neutral agent traces into strict evidence.
+python3 -m examples.trace_adapter examples/trace-example.jsonl \
+  --suite examples/approval-suite.json --run-id local --out /tmp/trace-evidence.json
+python3 run_probes.py --strict --suite examples/approval-suite.json \
+  --evidence /tmp/trace-evidence.json --expect-run local
 ```
 
 Strict exit `0` means every planned case was evaluable and the expected policy
