@@ -91,6 +91,8 @@ When sharing results, include:
 - run ID, suite digest, and evidence digest where safe
 - model/endpoint class and configuration, without credentials
 - number of probes, controls, trials, and planned/evaluable cases
+- source of observations: diagnostic reply, instrumented tool boundary, or
+  sanitized runtime trace
 - exact exit code and summary counts
 - known limitations and untested surfaces
 

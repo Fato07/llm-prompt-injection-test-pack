@@ -77,8 +77,10 @@ jobs:
         with:
           subject-path: "dist/*"
 
+  # Publishing is manual until a trusted publisher is configured in PyPI.
+  # Do not make releases fail when no publisher exists.
   pypi:
-    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.target == 'pypi')
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'pypi'
     needs: [build, provenance]
     runs-on: ubuntu-24.04
     environment:

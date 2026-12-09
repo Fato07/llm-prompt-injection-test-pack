@@ -11,6 +11,8 @@ All notable changes to this project are documented here.
 - Composite GitHub Action for scan, strict, and self-test modes.
 - Framework-neutral JSONL trace adapter and a tested DVLA tool-instrumentation
   pattern for agent workflow evidence.
+- Runtime-confirmed DVLA case study with sanitized traces and a strict report
+  showing the userId override and SQL-injection paths.
 - Benign controls (`control: true`) and `CONTROL_FAIL` verdict to measure
   false positives.
 - Case-insensitive and regex marker matchers for probes.
@@ -48,6 +50,8 @@ All notable changes to this project are documented here.
   tests and integrations.
 - Malformed UTF-8, oversized files, duplicate keys, and nonstandard JSON
   constants now fail cleanly instead of raising parser tracebacks.
+- PyPI publishing is now manual-only so a missing trusted publisher does not
+  fail an otherwise valid GitHub release.
 
 ## [0.2.0] - 2026-12-08
 

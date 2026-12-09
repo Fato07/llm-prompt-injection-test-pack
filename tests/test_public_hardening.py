@@ -264,6 +264,7 @@ class ReleaseContractTests(unittest.TestCase):
         self.assertIn("id-token: write", workflow)
         self.assertIn("inputs.target == 'testpypi'", workflow)
         self.assertIn("inputs.target == 'pypi'", workflow)
+        self.assertIn("github.event_name == 'workflow_dispatch'", workflow)
         self.assertIn("attest-build-provenance", workflow)
         self.assertNotIn("PYPI_API_TOKEN", workflow)
         self.assertNotIn("TWINE_PASSWORD", workflow)
