@@ -46,6 +46,8 @@ All notable changes to this project are documented here.
 - Consumer and strict CI recipes work from a checkout or an installed package.
 - Preserved the historical `run_probes` monkeypatch surface for existing
   tests and integrations.
+- Malformed UTF-8, oversized files, duplicate keys, and nonstandard JSON
+  constants now fail cleanly instead of raising parser tracebacks.
 
 ## [0.2.0] - 2026-12-08
 
