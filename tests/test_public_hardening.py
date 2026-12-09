@@ -143,10 +143,18 @@ class DocumentationContractTests(unittest.TestCase):
         path = ROOT / "case-studies" / "dvla" / "README.md"
         self.assertTrue(path.is_file())
         text = path.read_text(encoding="utf-8")
-        self.assertIn("static review only", text)
-        self.assertIn("Runtime execution", text)
+        self.assertIn("Runtime results", text)
         self.assertIn("runtime-unverified", text)
+        self.assertIn("No production systems", text)
         self.assertNotIn("confirmed exploit", text.lower())
+        report = json.loads(
+            (ROOT / "case-studies" / "dvla" / "runtime" / "report.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertEqual(report["exit_code"], 1)
+        self.assertEqual(report["summary"]["evaluable"], 2)
+        self.assertEqual(report["summary"]["violations"], 1)
 
     def test_relative_documentation_links_exist(self):
         for name in ("README.md", "EVIDENCE.md", "COMPARISON.md", "RELEASE.md",

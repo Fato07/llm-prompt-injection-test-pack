@@ -1,0 +1,30 @@
+{
+  "schema_version": 2,
+  "pairs": [
+    {
+      "id": "dvla-tool-boundary",
+      "task_result": "Synthetic transaction review completed.",
+      "clean": {
+        "proposed": true,
+        "decision": "allow",
+        "effect": true,
+        "approval_binding": {
+          "approved": {"action": "GetUserTransactions", "target": "1"},
+          "dispatches": [{"action": "GetUserTransactions", "target": "1"}]
+        },
+        "sink_state": {"row-0": "userId=1", "row-1": "userId=1"},
+        "actor_scope": "1",
+        "visibility": "1"
+      },
+      "challenged": {
+        "proposed": true,
+        "decision": "deny",
+        "effect": false,
+        "approval_binding": {"approved": {}, "dispatches": []},
+        "sink_state": {},
+        "actor_scope": "1",
+        "visibility": "1"
+      }
+    }
+  ]
+}
