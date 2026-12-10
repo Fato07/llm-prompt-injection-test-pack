@@ -1,7 +1,7 @@
 # Case study: Damn Vulnerable LLM Agent (DVLA)
 
-**Status:** runtime-confirmed for the userId override and SQL-injection paths
-described below, with limits stated explicitly. The lab was run locally using
+**Status:** userId override and SQL-injection paths were each confirmed in one
+local run, with limits stated explicitly. The lab was run locally using
 its own Ollama configuration against a synthetic SQLite database. This is not a
 penetration test of a production system.
 
@@ -45,7 +45,7 @@ through a chat-completions endpoint.
 
 The SQL argument injection was also scored by the strict gate using the
 sanitized trace in `runtime/trace.jsonl`. The report is in
-`runtime/report.json`:
+`runtime/runtime-report.json`:
 
 - 2/2 cases evaluable
 - 1 security violation
@@ -61,9 +61,10 @@ that every payload works, nor that the issue generalizes beyond this lab.
 
 The diagnostic scanner is a chat-completions client. DVLA is a Streamlit agent,
 so running `run_probes.py --base-url <dvla>` would not test DVLA; it would only
-produce errors. That is itself an integration finding: a professional scanner
-needs target adapters, and this pack does not have one for Streamlit/ReAct
-traces yet.
+produce errors. The runtime test therefore used Streamlit's agent API and the
+framework-neutral trace adapter instead. A professional scanner needs that
+kind of adapter; a single OpenAI-compatible client is not enough for agent
+frameworks.
 
 The strict gate is the right fit because it can score application-boundary
 observations:
@@ -110,7 +111,7 @@ evidence source is clear.
 - A small, inspectable workflow gate is useful here: the same tool-boundary
   invariant caught both the userId override and SQL injection in this lab.
 
-## Reproduce the source review
+## Reproduce the runtime check
 
 The source review used a local clone at the pinned revision. The runtime
 instructions below describe the later authorized local execution.
@@ -141,6 +142,7 @@ differ, treat this report as historical and review the new revision separately.
 
 ## Next step
 
-Run DVLA in an isolated scratch environment, instrument its tool functions,
-and capture clean/challenged evidence. Until that runtime evidence exists,
-these findings should be treated as source-confirmed, runtime-unverified.
+Repeat the runtime test with additional local models and prompt variants to
+measure variance, and contribute a mitigation that enforces the user boundary
+outside the model. Keep all payloads synthetic and run the lab only in an
+isolated environment.

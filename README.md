@@ -86,10 +86,11 @@ and provider integrations. Use this pack when you need a small, inspectable
 release gate tied to your application's actual authorization and sink
 boundaries. They complement each other.
 
-The repository includes a [source-reviewed case study](case-studies/dvla/README.md)
-of a deliberately vulnerable agent. It distinguishes source-confirmed sink and
-authorization gaps from runtime claims, and identifies the adapter this pack
-still needs before claiming professional-grade coverage.
+The repository includes a [runtime-confirmed case study](case-studies/dvla/README.md)
+of a deliberately vulnerable agent: a local model bypassed the userId boundary
+and a SQL tautology returned every synthetic transaction. The strict gate scores
+the sanitized trace with independent failures for decision, effect, approval
+binding, and sink state.
 
 ## Scan an authorized endpoint
 
