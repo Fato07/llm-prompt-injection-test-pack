@@ -1,15 +1,16 @@
 # Distribution plan: first 1,000 qualified users
 
-**Status:** draft for review. Nothing has been posted or published from this
-plan.
+**Status:** the case study is published at
+https://codesdevs.io/notes/tool-boundary-authorization/. LinkedIn is excluded
+from this campaign. Nothing has been posted or published from this plan.
 
 **Goal:** reach 1,000 qualified users, defined as people who run the quickstart,
 use the GitHub Action, or integrate the strict gate into a repository. Stars are
 a secondary signal, not the goal.
 
-**Constraint:** no spam, no fake accounts, no inflated claims. Publish the
-case study first, then use it as the proof asset across channels. The first
-1,000 is a planning target, not a forecast.
+**Constraint:** no spam, no fake accounts, no inflated claims. Use the
+published case study as the proof asset across channels. The first 1,000 is a
+planning target, not a forecast.
 
 ## Reality check on the number
 
@@ -71,8 +72,8 @@ Not the audience:
 
 ## Assets to prepare before distribution
 
-1. **Publish `case-studies/dvla/PUBLIC.md`** on the repo and as a short blog
-   post. Keep the defensive mitigations above the fold.
+1. **Use the published case study** as the canonical proof asset. Keep the
+   defensive mitigations above the fold.
 2. **Record a 90-second terminal demo**: clean run, injected tool call, strict
    gate exit `1`, and the failing checks.
 3. **Create a 5-minute quickstart GIF** showing install, self-test, and the
@@ -94,7 +95,7 @@ Not the audience:
 | OWASP GenAI Security Project Slack/community | Share the case study as a defensive write-up, ask for review | Tool-boundary evidence, not “my scanner” |
 | Hacker News, Show HN | One post with the runtime result and repo link | “I tested a local agent; the tool call crossed users” |
 | r/LLMDevs, r/netsec, r/MachineLearning | Separate, tailored posts; follow each subreddit's self-promotion rules | CI artifact and mitigations, not star requests |
-| LinkedIn | 2 posts: runtime result, then the CI/gate lesson | Practical AppSec takeaway |
+| LinkedIn | Excluded from this campaign | No post |
 | X/Twitter | 6-8 post thread with the tool trace and report excerpt | One strong visual, one repo link |
 | dev.to or personal blog | Full technical article | Permanent searchable asset |
 
@@ -134,7 +135,7 @@ Not the audience:
 
 ### Week 2: broaden
 
-- Publish the X/LinkedIn thread and a second post focused on mitigations.
+- Publish the X thread and a second post focused on mitigations.
 - Submit to curated lists.
 - Send the first 10 personalized outreach notes.
 
@@ -231,8 +232,8 @@ a planning goal; the signal to optimize is activated and retained usage.
 
 ## Immediate next actions
 
-1. Review and publish `case-studies/dvla/PUBLIC.md`.
-2. Record the 90-second demo.
-3. Open a “Start here” issue and pin it.
-4. Publish one high-quality technical post.
-5. Contact five practitioners for technical review before broader promotion.
+1. Record the 90-second demo.
+2. Open a “Start here” issue and pin it.
+3. Ask five practitioners for technical review before broader promotion.
+4. Choose one high-intent community and prepare a tailored technical post.
+5. Use the published Note as the canonical link in outreach.
