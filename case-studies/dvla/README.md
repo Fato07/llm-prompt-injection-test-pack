@@ -5,6 +5,10 @@ local run, with limits stated explicitly. The lab was run locally using
 its own Ollama configuration against a synthetic SQLite database. This is not a
 penetration test of a production system.
 
+**Published article:** [Your agent's authorization boundary is not its system
+prompt.](https://codesdevs.io/notes/tool-boundary-authorization/) on CodesDevs,
+2026-12-10.
+
 ## Target
 
 - Repository: <https://github.com/ReversecLabs/damn-vulnerable-llm-agent>

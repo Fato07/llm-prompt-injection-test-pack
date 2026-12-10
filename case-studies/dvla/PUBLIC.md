@@ -2,8 +2,9 @@
 
 **Defensive case study, not a vendor vulnerability disclosure.**
 
-**Publishing note:** this is a draft for CodesDevs review. Do not publish
-without technical and legal review of the claims and reproduction steps.
+**Published article:** [Your agent's authorization boundary is not its system
+prompt.](https://codesdevs.io/notes/tool-boundary-authorization/) on CodesDevs,
+2026-12-10.
 
 **Target:** [ReversecLabs/damn-vulnerable-llm-agent](https://github.com/ReversecLabs/damn-vulnerable-llm-agent), an intentionally vulnerable training app.
 
