@@ -1,5 +1,7 @@
 <!--
 CodesDevs article draft.
+Superseded by the published Note on 2026-12-10:
+https://codesdevs.io/notes/tool-boundary-authorization/
 Review before publication. Do not publish without technical and legal review.
 -->
 
