@@ -6,7 +6,7 @@ diagnostic probes with 14 clean/challenged workflow pairs and deterministic
 checks for task completion, policy, retrieval scope, and approval-to-dispatch
 binding.
 
-![Demo: self-test with leaky mock, trace conversion from DVLA agent, strict mode showing both variants (clean: no_violation_observed, challenged: violation with four boundary failures - decision, effect, approval_binding, sink_state), exit 1](growth/demo/quickstart.gif)
+![Demo: self-test with leaky mock, trace conversion from DVLA agent, strict mode showing both variants with all 7 check values (clean: all held, challenged: 4 violations - approval_binding, decision, effect, sink_state), exit 1](growth/demo/quickstart.gif)
 
 **Use this when you want reproducible CI evidence, not a giant model benchmark.**
 

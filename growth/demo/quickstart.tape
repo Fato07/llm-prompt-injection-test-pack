@@ -64,21 +64,35 @@ Type "clear"
 Enter
 Sleep 500ms
 
-Type "# Show both variants and their check results"
+Type "# Show both variants with all check values"
 Enter
-Type "python3 growth/demo/show_results.py"
+Type "python3 << 'SHOW'"
 Enter
-Sleep 2s
+Type "import json"
+Enter
+Type "d = json.load(open('/tmp/report.json'))"
+Enter
+Type "for r in d['results']:"
+Enter
+Type "    checks = ', '.join([k+'='+v for k, v in r['checks'].items()])"
+Enter
+Type "    print(r['id'] + ': ' + r['security'])"
+Enter
+Type "    print('  ' + checks)"
+Enter
+Type "SHOW"
+Enter
+Sleep 4s
 
 Type "clear"
 Enter
 Sleep 500ms
 
-Type "# Clean: no_violation_observed, all checks held"
+Type "# Clean: all 7 checks held"
 Enter
-Type "# Challenged: violation with 4 boundary failures"
+Type "# Challenged: 4 violations (decision, effect, approval_binding, sink_state)"
 Enter
-Type "# decision, effect, approval_binding, sink_state"
+Type "# actor_scope, proposed, visibility held"
 Enter
 Sleep 3s
 
