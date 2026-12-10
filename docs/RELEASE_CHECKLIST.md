@@ -73,9 +73,16 @@ release events run only the build and provenance jobs.
 ## 5. Verify the published artifacts
 
 ```bash
-python3 -m pip install --no-cache-dir --upgrade llm-prompt-injection-test-pack
+python3 -m pip install --no-cache-dir --force-reinstall dist/*.whl
 llm-prompt-injection-test-pack --self-test
 gh attestation verify dist/*.whl --repo Fato07/llm-prompt-injection-test-pack
+```
+
+If PyPI publishing was enabled, also verify the index install:
+
+```bash
+python3 -m pip install --no-cache-dir --upgrade llm-prompt-injection-test-pack
+llm-prompt-injection-test-pack --self-test
 ```
 
 - [ ] Package installs with no runtime dependencies.

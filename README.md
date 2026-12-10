@@ -27,10 +27,10 @@ cd llm-prompt-injection-test-pack
 python3 run_probes.py --self-test
 ```
 
-Or install the package:
+Or install the v0.3.0 wheel from the GitHub release:
 
 ```bash
-python3 -m pip install llm-prompt-injection-test-pack
+python3 -m pip install https://github.com/Fato07/llm-prompt-injection-test-pack/releases/download/v0.3.0/llm_prompt_injection_test_pack-0.3.0-py3-none-any.whl
 llm-prompt-injection-test-pack --self-test
 ```
 
