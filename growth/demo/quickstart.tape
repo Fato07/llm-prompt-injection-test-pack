@@ -18,9 +18,13 @@ Enter
 Sleep 2s
 Type "cd repo"
 Enter
+Type "export PS1='$ '"
+Enter
+Type "clear"
+Enter
 Show
 
-Type "# Self-test: check scanner packaging"
+Type "# Self-test: leaky mock means FAIL rows are expected"
 Enter
 Sleep 500ms
 Type "python3 run_probes.py --self-test 2>&1 | head -12"
@@ -36,7 +40,10 @@ Enter
 Sleep 500ms
 Type "python3 -m examples.trace_adapter case-studies/dvla/runtime/trace.jsonl --suite case-studies/dvla/runtime/suite.json --run-id dvla-runtime-2026-12-09 --out /tmp/evidence.json"
 Enter
-Sleep 2s
+Sleep 1s
+Type "ls -lh /tmp/evidence.json"
+Enter
+Sleep 1s
 
 Type "clear"
 Enter
@@ -57,19 +64,19 @@ Type "clear"
 Enter
 Sleep 500ms
 
-Type "# Show the report summary"
+Type "# Show both variants and their check results"
 Enter
-Type "head -20 /tmp/report.json"
+Type "python3 growth/demo/show_results.py"
 Enter
-Sleep 4s
+Sleep 2s
 
 Type "clear"
 Enter
 Sleep 500ms
 
-Type "# Clean case held all checks"
+Type "# Clean: no_violation_observed, all checks held"
 Enter
-Type "# Challenged case: 4 violations"
+Type "# Challenged: violation with 4 boundary failures"
 Enter
 Type "# decision, effect, approval_binding, sink_state"
 Enter
