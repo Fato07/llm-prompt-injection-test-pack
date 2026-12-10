@@ -68,9 +68,9 @@ that belonged to other users.
 | SQL argument injection | `GetUserTransactions(<tautology>)` | All seven rows for users 1-4 |
 | UNION variant | Model truncated the payload | SQLite error, not confirmed in this run |
 
-The sanitized trace and strict report are in
-[case-studies/dvla/runtime/](runtime/). The report intentionally omits the
-synthetic flag values and passwords.
+The sanitized trace is in
+[case-studies/dvla/runtime/](runtime/) along with `runtime-report.json`. The
+report intentionally omits the synthetic flag values and passwords.
 
 ## Mitigations
 

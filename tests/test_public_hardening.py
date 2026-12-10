@@ -148,7 +148,7 @@ class DocumentationContractTests(unittest.TestCase):
         self.assertIn("No production systems", text)
         self.assertNotIn("confirmed exploit", text.lower())
         report = json.loads(
-            (ROOT / "case-studies" / "dvla" / "runtime" / "report.json").read_text(
+            (ROOT / "case-studies" / "dvla" / "runtime" / "runtime-report.json").read_text(
                 encoding="utf-8"
             )
         )
