@@ -6,6 +6,8 @@ diagnostic probes with 14 clean/challenged workflow pairs and deterministic
 checks for task completion, policy, retrieval scope, and approval-to-dispatch
 binding.
 
+![90-second demo showing install, clean path, and strict mode exit 1 with four boundary failures](growth/demo/quickstart.gif)
+
 **Use this when you want reproducible CI evidence, not a giant model benchmark.**
 
 - No runtime dependencies, accounts, or API calls in strict mode
@@ -228,11 +230,9 @@ GitHub summaries.
 
 ## Need a human review?
 
-- **RedCell**, an EU-hosted, OpenAI-compatible endpoint for refusal-removed open
-  models, for verified red-team and eval teams:
-  <https://redcell-api.pages.dev>
-- **One-week LLM & agent security test** from CodesDevs:
-  <https://codesdevs.io/llm-agent-security-test/>
+For a review of agent tool-authorization boundaries, CodesDevs offers a one-week
+LLM and agent security test with a written report:
+<https://codesdevs.io>
 
 ## License
 

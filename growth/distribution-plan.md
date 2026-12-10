@@ -44,6 +44,9 @@ llm-prompt-injection-test-pack --self-test
 ```
 
 ```yaml
+- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+  with:
+    persist-credentials: false
 - uses: Fato07/llm-prompt-injection-test-pack@v1
   with:
     mode: strict
@@ -101,12 +104,16 @@ Wait for approval before acting. Record the approval and the final live URL.
 
 GitHub traffic API snapshot retrieved 2026-12-10T19:50:23Z:
 
-- 2 stars, 0 forks, 0 watchers
+- 2 stars, 0 forks (note: GitHub API watchers_count equals stars)
 - 32 views from 11 unique visitors in the API window
 - 207 clones from 84 unique cloners in the API window
 - top referrer: `t.co` with 9 views from 7 unique visitors
 
-Replace this snapshot weekly. Do not reuse the old 20-visitor/51-clone baseline.
+The 207 clones from 84 unique cloners against 11 unique visitors are likely bots
+or CI. Activation cannot be measured directly. Use proxies: external issues,
+reviewer replies, walkthrough requests, and Action usage found in GitHub code
+search. Replace this snapshot weekly. Do not reuse the old 20-visitor/51-clone
+baseline.
 
 Planning assumptions to test, not promises:
 
@@ -182,7 +189,9 @@ Do not fabricate these assets or mark them complete without a URL.
 
 ### Reddit
 
-- Candidate communities: r/LLMDevs, r/netsec, r/MachineLearning.
+- Candidate communities: r/LLMDevs first. r/netsec only for a real technical
+  write-up, never a tool or README link. r/MachineLearning only per its
+  self-promo rules.
 - Verify each subreddit's current self-promotion, AI-content, and link rules.
 - Draft a distinct technical post per community. If a rule is unclear or the
   post is promotional, do not submit.
@@ -206,9 +215,13 @@ Excluded from this campaign. Do not prepare, schedule, or publish posts.
 - Offer five teams a 30-minute walkthrough and ask five reviewers for technical
   criticism before broad promotion.
 
+### Ona note
+
+New-customer signup is closed, so Ona outreach is parked until traction.
+
 ## Execution sequence
 
-### Phase 0: readiness
+### Phase 0: readiness (Grokbots + Fathin review)
 
 - Confirm the quickstart from a fresh clone and the release wheel.
 - Confirm public artifacts contain no secrets or synthetic flag values.
@@ -216,19 +229,19 @@ Excluded from this campaign. Do not prepare, schedule, or publish posts.
 - Obtain five technical reviews and fix material objections.
 - Verify current rules for every selected channel.
 
-### Phase 1: proof launch
+### Phase 1: proof launch (Fathin writes HN, Grokbots supports)
 
 - Submit the scanner once to Show HN after Fathin writes and approves it.
 - Share one tailored defensive post in a permitted high-intent community.
 - Respond to substantive comments with evidence, not marketing.
 
-### Phase 2: broaden
+### Phase 2: broaden (Grokbots drafts, Fathin approves)
 
 - Publish one X thread if the first channel produces qualified trials.
 - Submit to curated lists that accept the project.
 - Send the first 10 personalized outreach notes.
 
-### Phase 3: integration and retention
+### Phase 3: integration and retention (ongoing, shared)
 
 - Publish a "from trace to CI gate in 10 minutes" tutorial.
 - Add a second case study only for a different control.
