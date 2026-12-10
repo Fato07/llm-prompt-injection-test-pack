@@ -25,7 +25,7 @@ submission, or account action is authorized by this file.
 - Sanitized runtime evidence: https://github.com/Fato07/llm-prompt-injection-test-pack/tree/main/case-studies/dvla/runtime
 - Strict evidence format: https://github.com/Fato07/llm-prompt-injection-test-pack/blob/main/EVIDENCE.md
 - Assurance limits: https://github.com/Fato07/llm-prompt-injection-test-pack/blob/main/docs/ASSURANCE.md
-- GitHub Action guide: https://github.com/Fato07/llm-prompt-injection-test-pack/blob/main/docs/GITHUB_ACTION.md
+- Start here issue: https://github.com/Fato07/llm-prompt-injection-test-pack/issues/18
 
 Use one canonical link per channel. Do not invent UTM parameters or short
 links. Do not use the stale CodesDevs draft in `case-studies/dvla/`.
@@ -148,16 +148,15 @@ not enemies.
 ## Assets and gaps
 
 Ready: canonical Note, sanitized trace and runtime report, zero-dependency
-wheel, composite Action, SARIF/JUnit/baseline outputs, comparison page, and
-assurance docs.
+wheel, composite Action, SARIF/JUnit/baseline outputs, comparison page,
+assurance docs, and the pinned Start here issue
+(https://github.com/Fato07/llm-prompt-injection-test-pack/issues/18).
 
 Missing before broad launch:
 
 1. A 90-second terminal demo: clean path, challenged tool call, strict exit 1,
    and the four failing checks.
-2. A pinned "Start here" issue with three paths: authorized endpoint scan,
-   strict trace scoring, and DVLA reproduction.
-3. Five technical reviewers before broad promotion.
+2. Five technical reviewers before broad promotion.
 
 Do not fabricate these assets or mark them complete without a URL.
 
@@ -212,7 +211,10 @@ Excluded from this campaign. Do not prepare, schedule, or publish posts.
 
 - Confirm the quickstart from a fresh clone and the release wheel.
 - Confirm public artifacts contain no secrets or synthetic flag values.
-- Record the 90-second demo and create the pinned Start here issue.
+- Use the pinned Start here issue
+  (https://github.com/Fato07/llm-prompt-injection-test-pack/issues/18) as the
+  activation path.
+- Record the 90-second demo.
 - Obtain five technical reviews and fix material objections.
 - Verify current rules for every selected channel.
 
@@ -283,9 +285,8 @@ where the format allows. Use the canonical Note for the full explanation.
 ## Immediate next actions
 
 1. Record the 90-second demo.
-2. Create and pin the Start here issue.
-3. Ask five practitioners for technical review.
-4. Verify HN, OWASP, and one subreddit's current rules.
-5. Have Fathin write the Show HN draft; Grokbots critiques claims only.
-6. Prepare one permitted community draft and one outreach template.
-7. Wait for per-action approval before any external activity.
+2. Ask five practitioners for technical review.
+3. Verify HN, OWASP, and one subreddit's current rules.
+4. Have Fathin write the Show HN draft; Grokbots critiques claims only.
+5. Prepare one permitted community draft and one outreach template.
+6. Wait for per-action approval before any external activity.
