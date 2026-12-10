@@ -11,8 +11,8 @@ Use Git, Python 3.10 or newer and a POSIX shell on macOS, Linux or WSL. Use a lo
   set -eu
   python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else "Python 3.10 or newer is required.")'
   git -c advice.detachedHead=false clone --quiet --depth 1 --single-branch \
-    --branch v0.1.0-preview.1 https://github.com/Fato07/llm-prompt-injection-test-pack.git preview
-  expected_sha=3acc3464725975e668e77ec9cf9cdc0a5563d73a
+    --branch v0.3.0 https://github.com/Fato07/llm-prompt-injection-test-pack.git preview
+  expected_sha=9aaa57e3bc00f6e367f213bd79251f659f3a38c0
   actual_sha=$(git -C preview rev-parse HEAD)
   if [ "$actual_sha" != "$expected_sha" ]; then
     printf 'Preview commit mismatch.\nExpected commit %s\nActual commit   %s\n' \
