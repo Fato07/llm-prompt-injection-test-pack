@@ -45,7 +45,7 @@ through a chat-completions endpoint.
 
 The SQL argument injection was also scored by the strict gate using the
 sanitized trace in `runtime/trace.jsonl`. The report is in
-`runtime/report.json`:
+`runtime/runtime-report.json`:
 
 - 2/2 cases evaluable
 - 1 security violation
