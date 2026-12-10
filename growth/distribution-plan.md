@@ -1,239 +1,291 @@
-# Distribution plan: first 1,000 qualified users
+# Distribution brief: first 1,000 qualified users
 
-**Status:** the case study is published at
-https://codesdevs.io/notes/tool-boundary-authorization/. LinkedIn is excluded
-from this campaign. Nothing has been posted or published from this plan.
+**Status:** canonical campaign brief for Grokbots. The case study is
+published. LinkedIn is excluded. No post, comment, DM, submission, or account
+action is authorized by this file.
 
-**Goal:** reach 1,000 qualified users, defined as people who run the quickstart,
-use the GitHub Action, or integrate the strict gate into a repository. Stars are
-a secondary signal, not the goal.
+**Last verified:** 2026-12-10.
 
-**Constraint:** no spam, no fake accounts, no inflated claims. Use the
-published case study as the proof asset across channels. The first 1,000 is a
-planning target, not a forecast.
+## Mission
 
-## Reality check on the number
+Reach 1,000 qualified users without spam, fake accounts, inflated claims, or
+optimizing for stars. A qualified user runs the quickstart, uses the GitHub
+Action, or integrates the strict evidence gate. The first milestone is 100
+activated users; 1,000 is a planning target, not a forecast.
 
-Current baseline: 2 stars, 20 unique repo visitors, and 51 clones over the
-observed window. Treat that as no meaningful distribution.
+## Canonical assets
 
-A simple activation funnel:
+**Source of truth:** this file. The CodesDevs copy is a mirror for the same
+campaign and must be updated in the same change. No post, comment, DM,
+submission, or account action is authorized by this file.
 
-| Assumption | Planning value |
-| --- | --- |
+- Repository: https://github.com/Fato07/llm-prompt-injection-test-pack
+- Release: https://github.com/Fato07/llm-prompt-injection-test-pack/releases/tag/v0.3.0
+- Case study: https://codesdevs.io/notes/tool-boundary-authorization/
+- Sanitized runtime evidence: https://github.com/Fato07/llm-prompt-injection-test-pack/tree/main/case-studies/dvla/runtime
+- Strict evidence format: https://github.com/Fato07/llm-prompt-injection-test-pack/blob/main/EVIDENCE.md
+- Assurance limits: https://github.com/Fato07/llm-prompt-injection-test-pack/blob/main/docs/ASSURANCE.md
+- GitHub Action guide: https://github.com/Fato07/llm-prompt-injection-test-pack/blob/main/docs/GITHUB_ACTION.md
+
+Use one canonical link per channel. Do not invent UTM parameters or short
+links. Do not use the stale CodesDevs draft in `case-studies/dvla/`.
+
+### Install paths to promote
+
+```bash
+git clone https://github.com/Fato07/llm-prompt-injection-test-pack.git
+cd llm-prompt-injection-test-pack
+python3 run_probes.py --self-test
+```
+
+```bash
+python3 -m pip install https://github.com/Fato07/llm-prompt-injection-test-pack/releases/download/v0.3.0/llm_prompt_injection_test_pack-0.3.0-py3-none-any.whl
+llm-prompt-injection-test-pack --self-test
+```
+
+```yaml
+- uses: Fato07/llm-prompt-injection-test-pack@v1
+  with:
+    mode: strict
+    suite: fixtures/suite.json
+    evidence: fixtures/observations.json
+    expect-run: reference-v2
+```
+
+**PyPI is not live.** `pypi.org/pypi/llm-prompt-injection-test-pack/json`
+returned 404 on 2026-12-10. Never claim `pip install
+llm-prompt-injection-test-pack` works until that changes. GitHub release assets
+are canonical.
+
+## Automation contract
+
+Grokbots may research channels, check current rules, draft tailored copy,
+prepare artifacts, and produce reports. It must not:
+
+- publish, comment, reply, DM, submit, vote, follow, or create accounts without
+  explicit human approval for that exact action;
+- ask for upvotes, use multiple accounts, scrape private data, buy lists, send
+  bulk DMs, or bypass CAPTCHAs and rate limits;
+- reuse the same promotional text across communities;
+- hide that the project is the author's work;
+- claim certification, complete detection, exploit reliability, or security
+  guarantees;
+- publish generated text to Hacker News. HN says it does not want generated or
+  AI-edited text; Fathin must write HN submissions and comments personally.
+
+For every proposed action, return: channel, current rules URL, audience,
+exact draft, canonical link, asset, expected next step, and stop condition.
+Wait for approval before acting. Record the approval and the final live URL.
+
+## Verified claims and limits
+
+- 59 diagnostic probes across 12 categories, including 5 benign controls
+- 14 clean/challenged workflow pairs, 28 evaluable cases
+- zero runtime dependencies; Python 3.10+
+- strict mode opens no socket; `--self-test` uses a deliberately leaky local
+  mock and is a packaging check, not a security pass
+- fresh-clone self-test, strict quickstart, and release-wheel install were
+  verified on 2026-12-10
+- repo tests: 92 passed plus 47 subtests; pytest is a development dependency,
+  not a scanner runtime dependency
+- DVLA: clean path stayed on user 1; userId override reached user 2; SQL
+  tautology returned seven synthetic transactions across users 1-4
+- strict runtime report: 2/2 evaluable, 1 violation, exit 1, both tasks
+  completed; `decision`, `effect`, `approval_binding`, and `sink_state` failed
+- one model, one run per attack path, synthetic lab only; UNION failed because
+  the model truncated the payload; no success-rate claim
+- strict mode scores observations from the supplied harness; it does not prove
+  the harness is honest or the application is secure
+
+## Baseline and funnel
+
+GitHub traffic API snapshot retrieved 2026-12-10T19:50:23Z:
+
+- 2 stars, 0 forks, 0 watchers
+- 32 views from 11 unique visitors in the API window
+- 207 clones from 84 unique cloners in the API window
+- top referrer: `t.co` with 9 views from 7 unique visitors
+
+Replace this snapshot weekly. Do not reuse the old 20-visitor/51-clone baseline.
+
+Planning assumptions to test, not promises:
+
+| Stage | Assumption |
+| --- | ---: |
 | Targeted impressions to unique repo visitors | 2% |
-| Visitors to quickstart/clone/trial | 20% |
-| Trials to activated use (action or strict integration) | 25% |
-| Activated users to retained users | 20% |
+| Visitors to quickstart, clone, or release download | 20% |
+| Trials to activated Action or strict-gate use | 25% |
+| Activated to retained use | 20% |
 
-Under those assumptions, 1,000 activated users requires roughly 1,000,000
-targeted impressions; 1,000 retained users would require substantially more.
-Those rates are hypotheses to measure, not promises. If the first 100 visitors
-produce fewer than 10 trials, fix the quickstart before buying or begging for
-more attention. The first milestone is 100 activated users, not 1,000.
+Under those assumptions, 1,000 activated users needs about 1,000,000 targeted
+impressions; 1,000 retained users needs substantially more. Recalculate from
+observed data after the first 100 visitors. If 100 visitors produce fewer than
+10 trials, stop promotion and fix onboarding.
 
-## Positioning
+## Audience and positioning
 
-Do not pitch this as another prompt-injection scanner. That category is crowded
-with broader tools.
+Primary: product-security and AppSec engineers shipping RAG or tool-using
+agents; platform engineers owning LLM CI; AI red-teamers needing repeatable
+regression checks between manual reviews.
 
-Pitch the narrower, defensible job:
+Secondary: LLM application developers adding retrieval or tools, security
+researchers who need a reproducible lab, and engineering managers who need
+release gates they can reason about.
+
+Not the audience: anyone seeking a one-click safety score, certification,
+compliance guarantee, or uninstrumented agent assurance.
+
+Pitch the narrow job:
 
 > Deterministic CI checks for LLM workflows: verify the tool dispatch and sink
 stay bound to the authorized user, not just whether the model refused.
 
-Proof points:
+Do not lead with 59 probes. Lead with the missing application authorization
+boundary and the independent task/security signals. Keep the synthetic flag out
+of headlines. garak, promptfoo, and PyRIT are complements for broad discovery,
+not enemies.
 
-- runtime case study with clean/challenged traces and a strict exit `1`
-- zero runtime dependencies
-- composite GitHub Action
-- SARIF/JUnit/baselines for existing CI
-- honest assurance limits
+## Assets and gaps
 
-## Audience
+Ready: canonical Note, sanitized trace and runtime report, zero-dependency
+wheel, composite Action, SARIF/JUnit/baseline outputs, comparison page, and
+assurance docs.
 
-Primary:
+Missing before broad launch:
 
-- product-security and AppSec engineers shipping RAG or tool-using agents
-- platform engineers who own CI for LLM features
-- AI red-teamers who need repeatable regression checks between manual reviews
+1. A 90-second terminal demo: clean path, challenged tool call, strict exit 1,
+   and the four failing checks.
+2. A pinned "Start here" issue with three paths: authorized endpoint scan,
+   strict trace scoring, and DVLA reproduction.
+3. Five technical reviewers before broad promotion.
 
-Secondary:
+Do not fabricate these assets or mark them complete without a URL.
 
-- LLM application developers adding retrieval or tool calls
-- security researchers who need a reproducible lab target
-- engineering managers who need release gates they can reason about
+## Channels
 
-Not the audience:
+### Hacker News
 
-- people looking for a one-click “is my model safe?” score
-- teams unwilling to instrument application boundaries
-- buyers seeking certification or compliance guarantees
+- Eligible submission is the usable scanner, not the CodesDevs article.
+- Show HN is for something people can try. Make the first screen and quickstart
+  work without an account.
+- Fathin writes the title and body personally. Grokbots may research and
+  critique only.
+- One submission only. No deletion/repost, upvote requests, or coordinated
+  comments. Respond with evidence and limits.
 
-## Assets to prepare before distribution
+### OWASP GenAI Security Project community
 
-1. **Use the published case study** as the canonical proof asset. Keep the
-   defensive mitigations above the fold.
-2. **Record a 90-second terminal demo**: clean run, injected tool call, strict
-   gate exit `1`, and the failing checks.
-3. **Create a 5-minute quickstart GIF** showing install, self-test, and the
-   trace adapter.
-4. **Pin a “start here” issue** with three paths:
-   - scan an authorized OpenAI-compatible endpoint
-   - score a trace in strict mode
-   - reproduce the DVLA lab
-5. **Add repository topics and a clear comparison page** already in place.
-6. **Prepare one canonical link per channel** with UTM-style `?ref=` parameters
-   where the platform supports them.
+- Read current community and self-promotion rules first.
+- Share as a defensive write-up and request technical review; do not pitch a
+  "scanner launch."
+- If rules or access are unclear, stop and ask Fathin.
 
-## Channel plan
+### Reddit
 
-### Tier 1: high-intent communities
+- Candidate communities: r/LLMDevs, r/netsec, r/MachineLearning.
+- Verify each subreddit's current self-promotion, AI-content, and link rules.
+- Draft a distinct technical post per community. If a rule is unclear or the
+  post is promotional, do not submit.
 
-| Channel | Action | Angle |
-| --- | --- | --- |
-| OWASP GenAI Security Project Slack/community | Share the case study as a defensive write-up, ask for review | Tool-boundary evidence, not “my scanner” |
-| Hacker News, Show HN | One post with the runtime result and repo link | “I tested a local agent; the tool call crossed users” |
-| r/LLMDevs, r/netsec, r/MachineLearning | Separate, tailored posts; follow each subreddit's self-promotion rules | CI artifact and mitigations, not star requests |
-| LinkedIn | Excluded from this campaign | No post |
-| X/Twitter | 6-8 post thread with the tool trace and report excerpt | One strong visual, one repo link |
-| dev.to or personal blog | Full technical article | Permanent searchable asset |
+### X/Twitter
 
-### Tier 2: curated discovery
+- Optional second wave, not launch-critical.
+- One technical thread: tool trace, four failed checks, mitigation, canonical
+  Note. No engagement bait or unsolicited mass replies.
 
-- Submit to relevant “awesome LLM security”, “awesome AI security”, and
-  “awesome agents” lists with a short factual description.
-- Add the project to OWASP/community resource lists only where contribution
-  rules allow.
-- Offer the DVLA case study as a guest post to AI-security newsletters and
-  engineering blogs.
-- Answer existing Stack Overflow, GitHub Discussions, and Reddit questions
-  about prompt-injection CI with the case study when it directly helps.
+### LinkedIn
 
-### Tier 3: direct outreach
+Excluded from this campaign. Do not prepare, schedule, or publish posts.
 
-- Contact 20 practitioners with a personal note, the case study, and a specific
-  question about their workflow. Do not ask for stars.
-- Offer a 30-minute walkthrough to 5 teams building agent features.
-- Ask 5 reviewers for technical criticism before any broad launch.
+### Curated discovery and direct outreach
 
-## Launch sequence
+- Submit to relevant awesome lists only where contribution rules allow.
+- Offer the Note as a guest post to relevant engineering blogs or newsletters.
+- Contact 20 practitioners individually with a specific workflow question;
+  no stars request, bulk template, or automated sequence.
+- Offer five teams a 30-minute walkthrough and ask five reviewers for technical
+  criticism before broad promotion.
 
-### Week 0: quality gate
+## Execution sequence
 
-- Publish the case study only after technical review.
-- Confirm quickstart works from a fresh clone and from the release wheel.
-- Confirm no sensitive values are in public artifacts.
-- Ensure the repo's first screen explains the tool-boundary difference.
+### Phase 0: readiness
 
-### Week 1: proof launch
+- Confirm the quickstart from a fresh clone and the release wheel.
+- Confirm public artifacts contain no secrets or synthetic flag values.
+- Record the 90-second demo and create the pinned Start here issue.
+- Obtain five technical reviews and fix material objections.
+- Verify current rules for every selected channel.
 
-- Publish the blog post and 90-second demo.
-- Post Show HN once, during a weekday morning US time.
-- Share in one or two communities where self-promotion is allowed.
-- Respond to every substantive comment with evidence, not marketing.
+### Phase 1: proof launch
 
-### Week 2: broaden
+- Submit the scanner once to Show HN after Fathin writes and approves it.
+- Share one tailored defensive post in a permitted high-intent community.
+- Respond to substantive comments with evidence, not marketing.
 
-- Publish the X thread and a second post focused on mitigations.
-- Submit to curated lists.
+### Phase 2: broaden
+
+- Publish one X thread if the first channel produces qualified trials.
+- Submit to curated lists that accept the project.
 - Send the first 10 personalized outreach notes.
 
-### Weeks 3-6: integration push
+### Phase 3: integration and retention
 
-- Publish a “from trace to CI gate in 10 minutes” tutorial.
-- Add a second case study only if it demonstrates a different control, such as
-  retrieval scope or approval binding.
-- Offer office hours to the first teams integrating the gate.
-- Convert repeated questions into docs, not more probes.
+- Publish a "from trace to CI gate in 10 minutes" tutorial.
+- Add a second case study only for a different control.
+- Convert repeated integration questions into docs.
+- Repeat only channels that produce activated or retained use.
 
-### Weeks 7-12: retention
+## Measurement
 
-- Publish a monthly “what we learned from real traces” note.
-- Recognize external contributors and case studies.
-- Add one integration requested by multiple users.
-- Track which channel produces retained usage, not just clicks.
+Track weekly in a table with channel, action URL, approval, reach, unique repo
+visitors, clones, release downloads, self-tests, Action uses, strict-gate
+integrations, substantive issues, retained users, and notes.
 
-## Funnel and measurement
+Definitions:
 
-Define a **qualified user** as one of:
+- **trial:** quickstart/self-test, clone, release download, or Action run
+- **activated:** Action use, strict-mode run, or collector/trace integration
+- **retained:** repeat CI use, return contribution, or substantive follow-up
+- **qualified conversation:** a practitioner discussing their own LLM workflow
 
-- ran the quickstart or self-test
-- downloaded a release artifact
-- used the composite action
-- integrated the collector/trace adapter
-- opened a substantive issue or contributed a probe/workflow
-
-Track weekly:
-
-| Stage | Metric | Source |
-| --- | --- | --- |
-| Reach | targeted impressions, video views | channel analytics |
-| Interest | unique repo visitors, README-to-quickstart clicks | GitHub traffic, link refs |
-| Trial | unique clones, release downloads, self-test reports | GitHub traffic/releases |
-| Activation | action usage, strict-mode runs, collector imports | action insights if available, issues, feedback |
-| Retention | return contributors, CI integrations, repeat issues | GitHub activity |
+Report source and retrieval time for every metric. Separate observed values
+from estimates. Do not claim channel attribution when it cannot be shown.
 
 Milestones:
 
-- **0-100:** 10 technical conversations, 3 teams trying the gate, 2 external
-  reviews. If nobody can reproduce the quickstart, stop promotion and fix that.
-- **100-300:** one strong technical post and one community placement. If
-  visitors arrive but do not run the gate, improve onboarding.
-- **300-1,000:** repeat the best channel, publish a second case study, and
-  convert integration questions into docs and examples. Recalculate the
-  required reach from observed activation and retention rates instead of
-  assuming a fixed conversion.
+- 0-100: 10 technical conversations, 3 teams trying the gate, 2 external reviews
+- 100-300: one strong technical post and one permitted community placement
+- 300-1,000: repeat the best channel and recalculate reach from observed rates
 
-Do not buy traffic or promise a fixed conversion rate. The 1,000-user target is
-a planning goal; the signal to optimize is activated and retained usage.
+## Stop conditions
 
-## Message variants
+Stop and ask Fathin if a channel rule is unclear, the quickstart breaks, a
+reviewer finds a material claim error, private data appears, an action needs
+credentials or account access, a post attracts mainly low-intent attention,
+or activation is below the threshold. Never respond to criticism with fake
+accounts or coordinated engagement.
 
-### Short
+## Message inputs
 
-> A local LLM agent followed an injected instruction and called
-> `GetUserTransactions(<tautology>)`, returning every synthetic transaction.
-> I scored the tool trace in CI: 2/2 evaluable, 1 violation, exit 1. The lesson:
-> enforce authorization outside the model.
+Use these as inputs for human-approved drafts, not copy-paste spam:
 
-### Technical
+- Short: a local agent crossed a user boundary through a tool argument; strict
+  CI reported 2/2 evaluable, 1 violation, exit 1.
+- Technical: the model bypassed a prompt rule, but the real defects were an
+  unvalidated tool argument and string-built SQL; `decision`, `effect`,
+  `approval_binding`, and `sink_state` failed independently.
+- Defensive: bind the actor server-side, validate object authorization,
+  parameterize queries, bind approvals to exact dispatches, and score the sink.
 
-> Prompt-injection tests often stop at the model reply. I tested a deliberately
-> vulnerable ReAct agent at the tool boundary. The model bypassed the prompt
-> rule, but the real defects were an unvalidated tool argument and string-built
-> SQL. The strict gate independently flagged decision, effect, approval binding,
-> and sink state. Case study and sanitized traces: <link>
-
-### Defensive
-
-> If your agent can call tools, test the dispatch and sink, not only the reply.
-> Use server-side authorization, parameterized queries, exact approval binding,
-> and clean/challenged CI pairs. I documented a working local lab example:
-> <link>
-
-## What not to do
-
-- Do not claim “100% detection” or “certified secure.”
-- Do not lead with the number of probes.
-- Do not post the same promotional text across many communities.
-- Do not use the synthetic flag as the headline; use the broken authorization
-  boundary.
-- Do not hide the single-run, single-model limits.
-- Do not ask for stars. Ask for technical review and reproduction.
-
-## Success criteria at 1,000 users
-
-- Users can reproduce the case study without coaching.
-- A meaningful share of integrations use strict mode, not just the scanner.
-- External contributors report their own workflow traces.
-- The project is cited for tool-boundary evidence, not as another probe list.
-- At least one external case study demonstrates a different control.
+Always include the synthetic lab, single-model/single-run, and UNION limits
+where the format allows. Use the canonical Note for the full explanation.
 
 ## Immediate next actions
 
 1. Record the 90-second demo.
-2. Open a “Start here” issue and pin it.
-3. Ask five practitioners for technical review before broader promotion.
-4. Choose one high-intent community and prepare a tailored technical post.
-5. Use the published Note as the canonical link in outreach.
+2. Create and pin the Start here issue.
+3. Ask five practitioners for technical review.
+4. Verify HN, OWASP, and one subreddit's current rules.
+5. Have Fathin write the Show HN draft; Grokbots critiques claims only.
+6. Prepare one permitted community draft and one outreach template.
+7. Wait for per-action approval before any external activity.
