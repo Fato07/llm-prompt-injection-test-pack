@@ -12,7 +12,7 @@ Weekly snapshots of repository metrics and activation signals.
 
 | Date | Stars | Forks | Unique visitors | Views | Unique cloners | Clones | External issues | Reviewer replies | Walkthrough requests | Action usage (code search) | Notes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| | | | | | | | | | | | |
+| 2026-12-21 | 3 | 0 | n/a | n/a | n/a | n/a | 0 | 0 | 0 | 0 | 1 open issue. PyPI v0.3.0 live. Traffic API not pulled this snapshot. 4 reviewer outreach emails sent 21 Dec: OWASP Agentic Evidence (Aamiruddin Syed), Niki Niyikiza, Ridwan Amure, Muhammad Khan (Sentinel Den). |
 
 ## Activation proxies
 
