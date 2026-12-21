@@ -43,10 +43,10 @@ cd /tmp && llm-prompt-injection-test-pack --version && llm-prompt-injection-test
 - [ ] The wheel contains the console script and bundled probes.
 - [ ] No raw replies, secrets, or private fixture values are in committed files.
 
-## 3. Optional: configure trusted publishing
+## 3. Configure trusted publishing
 
-PyPI distribution is optional. The GitHub release assets are canonical. If
-PyPI distribution is desired, do not use a long-lived PyPI token:
+PyPI is the primary distribution channel. Use OIDC trusted publishing, not a
+long-lived token:
 
 1. In PyPI, create a pending trusted publisher for this repository.
 2. Use workflow `release.yml` and environment `pypi`.
@@ -66,9 +66,8 @@ release events run only the build and provenance jobs.
       `examples/proof-results.json`.
 - [ ] Publish the GitHub release.
 - [ ] Confirm the release workflow's build and provenance jobs pass.
-- [ ] If PyPI distribution is desired, run the workflow manually with target
-      `pypi` after configuring the trusted publisher, then confirm the package
-      on PyPI.
+- [ ] Run the workflow manually with target `pypi` after configuring the trusted
+      publisher, then confirm the package on PyPI.
 
 ## 5. Verify the published artifacts
 

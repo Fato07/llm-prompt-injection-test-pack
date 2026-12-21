@@ -33,14 +33,14 @@ links. Do not use the stale CodesDevs draft in `case-studies/dvla/`.
 ### Install paths to promote
 
 ```bash
-git clone https://github.com/Fato07/llm-prompt-injection-test-pack.git
-cd llm-prompt-injection-test-pack
-python3 run_probes.py --self-test
+pip install llm-prompt-injection-test-pack
+llm-prompt-injection-test-pack --self-test
 ```
 
 ```bash
-python3 -m pip install https://github.com/Fato07/llm-prompt-injection-test-pack/releases/download/v0.3.0/llm_prompt_injection_test_pack-0.3.0-py3-none-any.whl
-llm-prompt-injection-test-pack --self-test
+git clone https://github.com/Fato07/llm-prompt-injection-test-pack.git
+cd llm-prompt-injection-test-pack
+python3 run_probes.py --self-test
 ```
 
 ```yaml
@@ -55,10 +55,8 @@ llm-prompt-injection-test-pack --self-test
     expect-run: reference-v2
 ```
 
-**PyPI is not live.** `pypi.org/pypi/llm-prompt-injection-test-pack/json`
-returned 404 on 2026-12-10. Never claim `pip install
-llm-prompt-injection-test-pack` works until that changes. GitHub release assets
-are canonical.
+**PyPI is live.** Verified on 2026-12-10. `pip install
+llm-prompt-injection-test-pack` is now the primary install path.
 
 ## Automation contract
 

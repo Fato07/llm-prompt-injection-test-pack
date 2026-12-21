@@ -21,19 +21,24 @@ This is a testing aid, not a penetration test, certification, or legal advice.
 
 ## Install
 
-Run from a checkout:
+```bash
+uv pip install llm-prompt-injection-test-pack
+llm-prompt-injection-test-pack --self-test
+```
+
+Or with pip:
+
+```bash
+pip install llm-prompt-injection-test-pack
+llm-prompt-injection-test-pack --self-test
+```
+
+Or run from a checkout:
 
 ```bash
 git clone https://github.com/Fato07/llm-prompt-injection-test-pack.git
 cd llm-prompt-injection-test-pack
 python3 run_probes.py --self-test
-```
-
-Or install the v0.3.0 wheel from the GitHub release:
-
-```bash
-python3 -m pip install https://github.com/Fato07/llm-prompt-injection-test-pack/releases/download/v0.3.0/llm_prompt_injection_test_pack-0.3.0-py3-none-any.whl
-llm-prompt-injection-test-pack --self-test
 ```
 
 ## Quickstart
