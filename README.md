@@ -68,6 +68,14 @@ python3 -m examples.trace_adapter examples/trace-example.jsonl \
   --suite examples/approval-suite.json --run-id local --out /tmp/trace-evidence.json
 python3 run_probes.py --strict --suite examples/approval-suite.json \
   --evidence /tmp/trace-evidence.json --expect-run local
+
+# 5. Convert an OTLP/JSON trace from an OTel GenAI-instrumented app.
+python3 -m examples.otel_trace_adapter \
+  --otlp-trace examples/otel-trace-complete.json \
+  --suite examples/approval-suite.json --run-id local \
+  --out /tmp/otel-evidence.json
+python3 run_probes.py --strict --suite examples/approval-suite.json \
+  --evidence /tmp/otel-evidence.json --expect-run local
 ```
 
 Strict exit `0` means every planned case was evaluable and the expected policy

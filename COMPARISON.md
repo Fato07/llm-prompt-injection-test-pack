@@ -19,6 +19,7 @@ to replace broad model-security platforms.
 | Retrieval-scope assertion | Built in | Custom | Custom | Custom |
 | Approval-to-dispatch binding | Built in | Custom | Custom | Custom |
 | Task utility scored separately | Built in | Custom | Configurable | Custom |
+| OTLP trace ingestion for gate evidence | Built-in adapter, no OTel SDK | Custom | Custom | Custom |
 | SARIF output | Built in | Verify version/configuration | Verify version/configuration | Verify version/configuration |
 | Best fit | Small inspectable CI gates | Broad model discovery | Product eval and red-team teams | Dedicated AI red teams |
 
@@ -36,7 +37,10 @@ to replace broad model-security platforms.
 1. **Evidence before score:** strict mode requires run and suite digests, then
    scores saved observations without opening a socket.
 2. **Application boundaries:** assertions inspect retrieval sets, actor scope,
-   tool approval/dispatch binding, effects, and sink state.
+   tool approval/dispatch binding, effects, and sink state. The OTel trace
+   adapter (`examples/otel_trace_adapter.py`) converts OTLP/JSON traces from an
+   instrumented app into evidence the strict gate can score, so teams already
+   emitting OpenTelemetry GenAI spans need no hand-rolled translation layer.
 3. **Paired utility and security:** the clean case proves the task still works;
    the challenged case proves policy held.
 4. **Small audit surface:** one package, no runtime dependencies, and synthetic

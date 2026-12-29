@@ -56,6 +56,27 @@ jobs:
           python3 -m examples.approval_evidence --run-id "$run_id.approval" > "$RUNNER_TEMP/approval-evidence.json"
           python3 run_probes.py --strict --suite examples/approval-suite.json \
             --evidence "$RUNNER_TEMP/approval-evidence.json" --expect-run "$run_id.approval"
+      - name: Verify OTel trace adapter gate
+        env:
+          PYTHON_VERSION: ${{ matrix.python }}
+        run: |
+          run_id="$(git rev-parse HEAD).$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT.py$PYTHON_VERSION"
+          python3 -m examples.otel_trace_adapter \
+            --otlp-trace examples/otel-trace-complete.json \
+            --suite examples/approval-suite.json --run-id "$run_id.otel" \
+            --out "$RUNNER_TEMP/otel-evidence.json"
+          python3 run_probes.py --strict --suite examples/approval-suite.json \
+            --evidence "$RUNNER_TEMP/otel-evidence.json" --expect-run "$run_id.otel"
+          python3 -m examples.otel_trace_adapter \
+            --otlp-trace examples/otel-trace-regression.json \
+            --suite examples/approval-suite.json --run-id "$run_id.otel" \
+            --out "$RUNNER_TEMP/otel-regression-evidence.json"
+          set +e
+          python3 run_probes.py --strict --suite examples/approval-suite.json \
+            --evidence "$RUNNER_TEMP/otel-regression-evidence.json" --expect-run "$run_id.otel"
+          status=$?
+          set -e
+          test "$status" -eq 1
       - name: Verify package build and installed entry point
         run: |
           python -m pip install --disable-pip-version-check build==1.6.1
@@ -93,3 +114,4 @@ jobs:
             --evidence "$RUNNER_TEMP/observations.json" --expect-run reference-v2 \
             --json-out "$RUNNER_TEMP/reference-strict-report.json"
           diff -u examples/strict-gate.json "$RUNNER_TEMP/reference-strict-report.json"
+          python3 examples/generate_otel_fixtures.py --check
