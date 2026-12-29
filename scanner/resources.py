@@ -62,3 +62,7 @@ def example_suite_path(name: str) -> Path:
 
 def schema_path(name: str) -> Path:
     return resource_path("schemas", name)
+
+
+def otel_trace_path(name: str) -> Path:
+    return resource_path("otel-traces", name)

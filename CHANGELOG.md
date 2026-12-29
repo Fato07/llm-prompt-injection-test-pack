@@ -2,6 +2,30 @@
 
 All notable changes to this project are documented here.
 
+## [0.4.0] - 2026-12-29
+
+### Added
+
+- OpenTelemetry GenAI trace adapter (`examples/otel_trace_adapter.py`) that
+  converts OTLP/JSON traces carrying `boundary.*` span attributes into the
+  strict evidence format, with zero runtime dependencies. The adapter is a
+  producer only: it feeds the existing strict gate and never gates itself.
+- OTLP fixture generator (`examples/generate_otel_fixtures.py`) producing
+  three deterministic fixtures — complete, regression, and partial — and a
+  `--check` mode that regenerates them into a temp directory and diffs them
+  byte-for-byte against the committed copies.
+- CI gate that runs the OTel adapter against the complete and regression
+  fixtures and asserts the strict gate exits 0 and 1 respectively.
+- Bundled OTLP fixtures in the wheel under
+  `share/llm-prompt-injection-test-pack/otel-traces`, resolvable from an
+  installed package via `scanner.resources.otel_trace_path()`.
+
+### Changed
+
+- The wheel-verification CI step now converts the bundled OTLP fixtures with
+  the installed adapter and runs the strict gate from outside the repo, proving
+  the packaged resources work end to end.
+
 ## [0.3.0] - 2026-12-08
 
 ### Added

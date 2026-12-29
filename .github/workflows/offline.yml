@@ -86,8 +86,12 @@ jobs:
           llm-prompt-injection-test-pack --self-test > "$RUNNER_TEMP/install-self-test.log"
           grep -q "Self-test mock listening" "$RUNNER_TEMP/install-self-test.log"
           python - <<'PY'
+          import subprocess
+          import sys
+
           import scanner.probes
           import scanner.resources
+
           path = scanner.probes.DEFAULT_PROBES
           assert path.is_file(), path
           assert path.read_text(encoding="utf-8").startswith("["), path
@@ -95,6 +99,43 @@ jobs:
               schema = scanner.resources.schema_path(name)
               assert schema.is_file(), schema
           print(f"Bundled probes: {path}")
+
+          suite = scanner.resources.example_suite_path("approval-suite.json")
+          assert suite.is_file(), suite
+          for name in (
+              "otel-trace-complete.json",
+              "otel-trace-regression.json",
+              "otel-trace-partial.json",
+          ):
+              trace = scanner.resources.otel_trace_path(name)
+              assert trace.is_file(), trace
+          print(f"Bundled OTLP trace: {scanner.resources.otel_trace_path('otel-trace-complete.json')}")
+
+          def convert(trace_name: str, out_name: str) -> None:
+              subprocess.run(
+                  [
+                      sys.executable, "-m", "examples.otel_trace_adapter",
+                      "--otlp-trace", str(scanner.resources.otel_trace_path(trace_name)),
+                      "--suite", str(suite), "--run-id", "wheel-otel",
+                      "--out", out_name,
+                  ],
+                  check=True,
+              )
+
+          def gate(evidence_name: str) -> int:
+              return subprocess.run(
+                  [
+                      sys.executable, "-m", "scanner", "--strict", "--suite", str(suite),
+                      "--evidence", evidence_name, "--expect-run", "wheel-otel",
+                  ],
+                  check=False,
+              ).returncode
+
+          convert("otel-trace-complete.json", "otel-evidence.json")
+          assert gate("otel-evidence.json") == 0, "complete OTLP trace must pass strict"
+          convert("otel-trace-regression.json", "otel-regression-evidence.json")
+          assert gate("otel-regression-evidence.json") == 1, "regression OTLP trace must fail strict"
+          print("Bundled OTLP fixtures drive the strict gate from outside the repo.")
           PY
       - name: Verify composite action self-test
         uses: ./

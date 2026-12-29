@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "llm-prompt-injection-test-pack"
-version = "0.3.0"
+version = "0.4.0"
 description = "Zero-dependency prompt-injection scanner and evidence-bound CI regression gate for LLM workflows"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -64,5 +64,10 @@ py-modules = ["regression_gate", "collector"]
   "schemas/suite.schema.json",
   "schemas/evidence.schema.json",
   "schemas/probe.schema.json",
+]
+"share/llm-prompt-injection-test-pack/otel-traces" = [
+  "examples/otel-trace-complete.json",
+  "examples/otel-trace-regression.json",
+  "examples/otel-trace-partial.json",
 ]
 "share/llm-prompt-injection-test-pack" = ["probes.json"]
