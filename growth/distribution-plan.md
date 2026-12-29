@@ -20,7 +20,7 @@ campaign and must be updated in the same change. No post, comment, DM,
 submission, or account action is authorized by this file.
 
 - Repository: https://github.com/Fato07/llm-prompt-injection-test-pack
-- Release: https://github.com/Fato07/llm-prompt-injection-test-pack/releases/tag/v0.3.0
+- Release: https://github.com/Fato07/llm-prompt-injection-test-pack/releases/tag/v0.4.0
 - Case study: https://codesdevs.io/notes/tool-boundary-authorization/
 - Sanitized runtime evidence: https://github.com/Fato07/llm-prompt-injection-test-pack/tree/main/case-studies/dvla/runtime
 - Strict evidence format: https://github.com/Fato07/llm-prompt-injection-test-pack/blob/main/EVIDENCE.md
